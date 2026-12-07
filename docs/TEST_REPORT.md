@@ -12,7 +12,9 @@ The verified Supabase project still has all five reviewed migrations applied. No
 | Hosted Auth regression | Two Chrome sessions against the real project from loopback verified guest sign-in, invite return, trip creation and join, shared itinerary, nested reload and logout. The harness verified cleanup of its own trip and guests. This run used the existing hosted Auth configuration. |
 | Repository and regressions | 121 automated tests passed (45 frontend suite, 28 utility suite, 48 PostgreSQL). Credential scans found no matches in 169 historical text blobs, the staged tree or the production bundle. The original product baseline, prior migrations and accepted landing match Phase 06. The historic Git author email is excluded from the planned publication by using a clean snapshot. |
 
-GitHub publication, protected hosting, production callbacks, real hosted CAPTCHA acceptance and rejection, SMTP delivery and public browser checks are pending. See the [deployment runbook](DEPLOYMENT.md).
+The owner approved the public repository and no-reply identity. The publication scan checked 94 tracked files for credentials, unnecessary personal information, workstation artifacts and photo metadata. Unauthenticated GitHub verification confirmed visibility, the root snapshot `cb95ab2`, and an exact tree match to local checkpoint `ec1e2a3`. The full development history remains local. [Public GitHub repository](https://github.com/unkown35/TripSplit)
+
+Protected hosting, production callbacks, real hosted CAPTCHA acceptance and rejection, SMTP delivery and public browser checks are pending. See the [deployment runbook](DEPLOYMENT.md).
 
 ## 2026-12-07 · Phase 06
 

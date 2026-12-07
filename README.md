@@ -4,7 +4,7 @@
 
 **Phase 06 is verified on hosted Supabase.** Create a trip, invite travellers, and use **Itinerary** and **Expenses** to keep a shared plan and ledger. **Analytics** shows where the money went, and **Settlement** gives copyable payment instructions. An active admin can finalize the financial report from **Trip settings**.
 
-**Early deployment is pending.** The [deployment runbook](docs/DEPLOYMENT.md) covers the public repository snapshot, protected Vercel preview, production Auth and release checks. The app and repository URLs will be recorded after verification.
+**Source repository:** [unkown35/TripSplit](https://github.com/unkown35/TripSplit). The public application is pending protected Vercel staging and hosted CAPTCHA verification. See the [deployment runbook](docs/DEPLOYMENT.md).
 
 ## Run on Windows
 

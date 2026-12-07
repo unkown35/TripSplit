@@ -2,13 +2,15 @@
 
 ## Current status
 
-The application and Vercel configuration are prepared. The approved public GitHub target is `unkown35/TripSplit`. The owner selected Vercel Hobby, team `trip-split3`, and requested project `tripsplit`. The production and protected preview hostnames will be recorded after Vercel assigns them. The hosted Supabase project is `yimhxgpxxtfrzjicujiq`. Its current Site URL is `http://localhost:3000`. Email and guest sign-in are enabled, with confirmation required for email.
+The application and Vercel configuration are prepared. The public repository is [unkown35/TripSplit](https://github.com/unkown35/TripSplit). The owner selected Vercel Hobby, team `trip-split3`, and requested project `tripsplit`. The production and protected preview hostnames will be recorded after Vercel assigns them. The hosted Supabase project is `yimhxgpxxtfrzjicujiq`. Its current Site URL is `http://localhost:3000`. Email and guest sign-in are enabled, with confirmation required for email.
 
 ## Prepare the GitHub submission
 
-The public repository begins with a privacy-reviewed Git tree. Its first commit records the publication date. The original development chronology remains in the local repository, including Phase 06B preparation checkpoint `3eac60c`. The [prompt log](PROMPT_LOG.md) and [test report](TEST_REPORT.md) preserve the project evidence in the snapshot. [Commit email privacy](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
+The public repository begins with snapshot `cb95ab2`, which records the publication date. It contains the reviewed tree at local checkpoint `ec1e2a3`. The original development chronology remains in the local repository, including Phase 06B preparation checkpoint `3eac60c`. The [prompt log](PROMPT_LOG.md) and [test report](TEST_REPORT.md) preserve the project evidence in the snapshot. [Commit email privacy](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
 
 For subsequent phases, commit and test in the original workspace. In the separate publication checkout, fetch and fast-forward from the approved `origin/main`. Import the reviewed source commit's tree, review the staged diff and scan the full tracked tree for credentials and personal data. Commit using the GitHub no-reply identity, record the original checkpoint in the message, and push `main` normally. This workflow preserves the public snapshot's ancestry and the private development history. Review and integrate any remote changes before publishing a new snapshot.
+
+In the clean publication checkout, `git fetch --no-tags <local-source-repository> <reviewed-checkpoint>` imports the reviewed commit for comparison. Inspect `git diff --stat HEAD FETCH_HEAD`, then use `git read-tree -m -u HEAD FETCH_HEAD` to stage its tree without merging its history. Review `git diff --cached` and verify `git write-tree` matches `git rev-parse "FETCH_HEAD^{tree}"`. Publish the new commit with `git push origin refs/heads/main:refs/heads/main`. Keep the publication checkout's `user.email` set to the approved GitHub no-reply address. Push only the publication branch.
 
 ## Prepare protected Vercel staging
 
