@@ -48,7 +48,7 @@ The section numbers refer to the [master product specification](PRODUCT_SPEC.md)
 | 3.8a | Responsive, consistent modern UI with keyboard focus and readable labels | 01–08 · Shared design system and responsive flow implementations | Verify foundation navigation, auth form layout and focus. Exercise all release flows later. | Locally verified (foundation and auth) |
 | 3.8b | Loading, empty, error and success states, accessible forms/dialogs and clear validation | 01–08 · Not-found boundary and feature-specific feedback | Verify unknown-route recovery and auth states. Exercise trip data states later. | Locally verified (foundation and auth) |
 | 3.8c | Fast mobile expense entry and route editing with working controls | 04–05, 08 · Responsive editors | Chrome saved a route, created an expense and edited its exact shares at 390 px without horizontal overflow. | Remotely verified (mobile-width itinerary and expenses) |
-| 3.9a | Working public deployment, GitHub repository and availability | 06B, 09 · Authenticated early core and final Vercel/GitHub release | [Public GitHub](https://github.com/unkown35/TripSplit) verified without credentials. Vercel staging, the production URL and public browser tests are pending. | Remotely verified (repository). Blocked (hosting and public verification). |
+| 3.9a | Working public deployment, GitHub repository and availability | 06B, 09 · Authenticated early core and final Vercel/GitHub release | Public GitHub and production routing verified without Vercel credentials. Protected production guest sign-in and refresh persistence passed before the approved public release. [Production app](https://tripsplit-sigma-henna.vercel.app) · [Public GitHub](https://github.com/unkown35/TripSplit) · [Phase 06B test evidence](TEST_REPORT.md) | Remotely verified for public availability and production Auth. |
 | 3.9b | README, environment sample, screenshots, extra features, dependencies and AI disclosure | 01–02, 09 · Initial setup docs and final deliverables | Verify local setup. Run release documentation checklist and capture real screenshots. | Locally verified (setup docs) |
 | 3.9c | Secrets excluded | 01, 02, 06B, 09 · Ignore rules, placeholder sample, credential separation and release scan | Git history and bundle scans passed. A clean Git snapshot preserves commit-author privacy at publication. | Locally verified |
 | 3.9d | Optional two-minute walkthrough | 09 · Prepare if time allows | Demonstrate actual multi-stop, late join and final settlement on the live app | Planned (optional) |
@@ -59,7 +59,7 @@ The section numbers refer to the [master product specification](PRODUCT_SPEC.md)
 
 ## Competitive enhancements and end-to-end gates
 
-Genuine guest identities, invitation return paths and refresh persistence were verified in Chrome and the hosted API. Phase 06B adds Turnstile to guest and email Auth. Hosted CAPTCHA enforcement, public browser verification and SMTP delivery are pending. The seeded evaluator demo remains planned.
+Genuine guest identities, invitation return paths and refresh persistence were verified in Chrome and the hosted API. Hosted Turnstile accepted real guest challenges on protected Preview and Production. Supabase continued to reject missing and invalid tokens after the canonical production domain became public. External email delivery remains unverified without custom SMTP. The seeded evaluator demo remains planned. [Phase 06B Auth evidence](TEST_REPORT.md)
 
 | Item | Acceptance check | Status |
 | --- | --- | --- |

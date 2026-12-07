@@ -1,5 +1,40 @@
 # Test report
 
+## 2026-12-08 · Phase 06B production release
+
+| Check | Executed evidence |
+| --- | --- |
+| Production Auth configuration | Supabase CLI confirmed the canonical HTTPS Site URL, all four exact Auth redirects, and Cloudflare Turnstile enforcement. The Auth settings endpoint confirmed email confirmation is required. Each of the three Vercel Production public variables matched Preview. |
+| Protected production guest | The owner completed genuine Turnstile on the production hostname, reached My Trips, refreshed and stayed signed in. Read-only SQL confirmed one signed-in disposable guest with a profile and zero trip dependencies. Unauthenticated HTTP requests still redirected to Vercel sign-in after the test. Cleanup confirmed zero accounts and profiles for the fixture ID. |
+| Public release | After explicit owner approval, Vercel moved from All Deployments to Standard Protection. Requests without Vercel cookies returned HTTP 200 for the canonical landing page, `/auth` and a direct nested settlement route. Preview and the generated deployment URL still returned HTTP 302 to Vercel sign-in. |
+| Clean public browser | A fresh Chrome profile rendered the public landing page without Vercel cookies. Opening a direct private settlement URL sent the signed-out visitor to TripSplit Auth. Reloading Auth rendered the same sign-in page. |
+| Public guest and trip creation | Supabase confirmed a real public guest session and provisioned profile, plus one disposable trip with an admin membership and the Delhi → Udaipur route. The two-user public acceptance run is in progress. |
+| Supabase security after release | Both a missing token and an invalid token returned HTTP 400 with `captcha_failed`. Neither issued a session, and SQL found zero accounts under the test marker. The catalog confirmed RLS on all ten inspected trip, financial and internal tables. |
+| Regression audit | The initial 121-test run had two UI failures while running in parallel. The landing CTA test in `AppRoutes.test.tsx` timed out waiting for the sign-in heading. The stop insertion and cancellation test in `ItineraryPage.test.tsx` hit its 5-second timeout. All 121 tests passed on the full rerun with `--maxWorkers=2`. Lint and type checking passed. Vercel had already built the same application source successfully. |
+
+Custom SMTP is unavailable. Confirmation remains required and external confirmation and password recovery delivery remain unverified. Supabase's default transport sends only to authorized team addresses. Guest access requires no email. [Production app](https://tripsplit-sigma-henna.vercel.app) · [Supabase SMTP limitations](https://supabase.com/docs/guides/auth/auth-smtp)
+
+## 2026-12-08 · Phase 06B hosted Auth and protected production
+
+| Check | Executed evidence |
+| --- | --- |
+| Real Turnstile on Preview | After the owner enabled hosted enforcement, a guest completed the challenge, reached My Trips and stayed signed in after a browser refresh. Read-only SQL confirmed hosted guest sign-ins and provisioned profiles. |
+| Hosted CAPTCHA rejection | Separate anonymous signup requests through the Supabase SDK with a missing token and an invalid token both returned HTTP 400 and `captcha_failed`. Neither issued a session or returned a user. Read-only SQL found no account for the unique test marker. |
+| Auth configuration | Read-only Supabase configuration confirmed Turnstile enforcement and the exact Preview, Production and two loopback callbacks. The hosted settings endpoint confirmed email confirmation is required. The Site URL was still `http://localhost:3000`. |
+| Fixture cleanup | The owner identified two disposable guest accounts with the same test label. SQL confirmed zero owned trips, memberships and mutation requests. The Auth Admin API deleted only those two accounts. A readback by their IDs found zero accounts and zero profiles. |
+| Protected production | Production environment readback matched each of the three public Preview values. Vercel built source `ba7ef43` and assigned deployment `dpl_MUbmERt1opQSgWvC6dEJ4Mnc2tUh` to the production hostname. API readback showed All Deployments protection and zero automation credentials. Unauthenticated requests to `/`, `/auth`, and a nested settlement path returned HTTP 302 to Vercel sign-in. |
+| Local regressions | Lint and type checking passed. Two UI tests timed out in the initial parallel run. The full rerun with `npm.cmd test -- --maxWorkers=2` passed all 121 tests without source changes. |
+
+Production Site URL verification, a real browser guest session on the production hostname, and public acceptance remain pending. Route authorization tests here verify Vercel's gate. The authenticated application route refresh is a separate pending browser check. [Protected production](https://tripsplit-sigma-henna.vercel.app/auth)
+
+## 2026-12-08 · Phase 06B protected preview
+
+Vercel verified all three Preview variables, and the local hosting-mode build passed with those values. The first Preview was refused because the project had no deployments. With owner approval, a protected static placeholder initialized the project without a production alias. The subsequent CLI Preview from `ba7ef43` reached READY.
+
+Unauthenticated requests to the landing page, `/auth` and a nested settlement route redirected to Vercel sign-in. The production hostname returned HTTP 404. The authorized Vercel CLI served Auth HTML and JavaScript with the site key and required CSP. The CLI-created testing credential was revoked afterward, and the API confirmed All Deployments protection with zero automation credentials.
+
+The owner completed the live Turnstile challenge and confirmed that Start guest session became enabled. The form was left unsubmitted. Supabase acceptance of a real token, rejection of missing or invalid tokens, Auth callbacks and public launch remain pending. [Protected preview](https://tripsplit-3db6vq9me-trip-split3.vercel.app/auth)
+
 ## 2026-12-07 · Phase 06B
 
 The verified Supabase project still has all five reviewed migrations applied. No hosted settings or migrations were changed. Read-only comparison confirmed the localhost Site URL, existing localhost callbacks, guest sign-in, email confirmation, and no custom SMTP host or user.
@@ -14,7 +49,9 @@ The verified Supabase project still has all five reviewed migrations applied. No
 
 The owner approved the public repository and no-reply identity. The publication scan checked 94 tracked files for credentials, unnecessary personal information, workstation artifacts and photo metadata. Unauthenticated GitHub verification confirmed visibility, the root snapshot `cb95ab2`, and an exact tree match to local checkpoint `ec1e2a3`. The full development history remains local. [Public GitHub repository](https://github.com/unkown35/TripSplit)
 
-Protected hosting, production callbacks, real hosted CAPTCHA acceptance and rejection, SMTP delivery and public browser checks are pending. See the [deployment runbook](DEPLOYMENT.md).
+Vercel account verification confirmed the `trip-split3` Hobby scope. The `tripsplit` project reads back **All Deployments** protection and Node.js 24. Vercel assigned `tripsplit-sigma-henna.vercel.app` and rejected the preferred alias as already in use. The Supabase public URL and publishable key were set for Preview. The Production environment had no variables and no assigned deployment. The CLI Git connection was rejected and requires dashboard follow-up.
+
+The protected preview build, production Auth callbacks, real hosted CAPTCHA acceptance and rejection, SMTP delivery and public browser checks are pending. See the [deployment runbook](DEPLOYMENT.md).
 
 ## 2026-12-07 · Phase 06
 

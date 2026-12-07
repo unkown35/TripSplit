@@ -1,6 +1,6 @@
 # Implementation plan
 
-**Phase 06 is verified on hosted Supabase.** Phase 06B prepared the repository, Vercel and the Turnstile frontend. Public verification is pending the GitHub target, protected hosting setup, and approved hosted Auth configuration. SMTP remains a separate email-delivery gate. See the [deployment runbook](DEPLOYMENT.md) and [test evidence](TEST_REPORT.md).
+**Phase 06 is verified on hosted Supabase.** Phase 06B has a public GitHub repository, protected Vercel Production, and hosted Turnstile on Preview. Production browser checks and public acceptance are pending. SMTP remains a separate email-delivery check. See the [deployment runbook](DEPLOYMENT.md) and [test evidence](TEST_REPORT.md).
 
 | Phase | Priority and work | Dependency and exit gate |
 | --- | --- | --- |

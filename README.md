@@ -4,7 +4,7 @@
 
 **Phase 06 is verified on hosted Supabase.** Create a trip, invite travellers, and use **Itinerary** and **Expenses** to keep a shared plan and ledger. **Analytics** shows where the money went, and **Settlement** gives copyable payment instructions. An active admin can finalize the financial report from **Trip settings**.
 
-**Source repository:** [unkown35/TripSplit](https://github.com/unkown35/TripSplit). The public application is pending protected Vercel staging and hosted CAPTCHA verification. See the [deployment runbook](docs/DEPLOYMENT.md).
+**TripSplit is live.** The production site opens without a Vercel account. Trip workspaces require TripSplit sign-in, and guest sign-up uses Cloudflare Turnstile. [Open TripSplit](https://tripsplit-sigma-henna.vercel.app) · [Public source repository](https://github.com/unkown35/TripSplit) · [Deployment runbook](docs/DEPLOYMENT.md)
 
 ## Run on Windows
 
@@ -31,11 +31,11 @@ The database tests apply the real migration to disposable PostgreSQL in PGlite w
 
 ## Supabase Auth setup
 
-The TripSplit project's Auth URL configuration includes the exact callbacks `http://localhost:5173/auth` and `http://127.0.0.1:5173/auth`. Use one of those origins for local development. Set the Site URL to the canonical deployment once one exists and allow its exact HTTPS `/auth` callback. The hosted Auth settings endpoint confirmed that email registration is enabled and confirmation is required. [Supabase redirect setup](https://supabase.com/docs/guides/auth/redirect-urls)
+The hosted Site URL is `https://tripsplit-sigma-henna.vercel.app`. Its exact HTTPS `/auth` callback, the protected Preview callback, and `http://localhost:5173/auth` and `http://127.0.0.1:5173/auth` are allowed. Hosted email registration requires confirmation. [Supabase redirect setup](https://supabase.com/docs/guides/auth/redirect-urls)
 
-Hosted tests generated and redeemed a real signup confirmation token and exercised live login, profile setup, session persistence, and logout. SMTP delivery remains unverified. Use an authorized test inbox before inviting external evaluators. Supabase's default mail transport may restrict recipients to project team addresses. [Supabase email delivery limits](https://supabase.com/docs/guides/auth/auth-smtp)
+Hosted tests generated and redeemed a real signup confirmation token and exercised live login, profile setup, session persistence, and logout. Custom SMTP is unavailable, so external confirmation and recovery email delivery remain unverified. Supabase's default transport only sends to authorized team addresses. Evaluators can use guest sign-in without email. [Supabase email delivery limits](https://supabase.com/docs/guides/auth/auth-smtp)
 
-Guest sign-in is enabled on the TripSplit project. Keep the same browser profile to retain access. The sign-in, registration, and guest forms send a fresh Turnstile token when configured. Enable hosted verification only after the widget is ready on the protected preview. The secret belongs in the Supabase dashboard. [Anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous) · [CAPTCHA setup](https://supabase.com/docs/guides/auth/auth-captcha)
+Guest sign-in and Turnstile enforcement are enabled on the hosted TripSplit project. Keep the same browser profile to retain access. The sign-in, registration, and guest forms send a fresh Turnstile token when configured. Use a local or dedicated development backend for loopback CAPTCHA testing. [Anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous) · [CAPTCHA setup](https://supabase.com/docs/guides/auth/auth-captcha)
 
 ## Remote migration workflow
 
