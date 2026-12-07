@@ -6,6 +6,8 @@
 
 Supabase project `yimhxgpxxtfrzjicujiq` uses `https://tripsplit-sigma-henna.vercel.app` as Site URL. Readback confirmed all four exact callbacks, Cloudflare Turnstile enforcement, and required email confirmation. Production and Preview have identical public environment values. After release, Supabase again rejected missing and invalid tokens. See the [test report](TEST_REPORT.md).
 
+Public acceptance verified two guest sessions, invitation redemption, a denied nonmember read, and a shared itinerary edit with nested refresh. Public ledger persistence, balances, analytics, settlement, and closure still require readback on the disposable trip. The two public guest fixtures and their trip are reserved for that check.
+
 Vercel project `trip-split3/tripsplit` uses Hobby and Node.js 24. The assigned production hostname is `tripsplit-sigma-henna.vercel.app`. For automatic deployments, authorize the Vercel GitHub app in **Settings → Git → Connect Git Repository** with access limited to `unkown35/TripSplit`. CLI deployments work independently. [Public source repository](https://github.com/unkown35/TripSplit) · [Vercel for GitHub](https://vercel.com/docs/git/vercel-for-github)
 
 ## Prepare the GitHub submission
