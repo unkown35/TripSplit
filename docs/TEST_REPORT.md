@@ -1,0 +1,148 @@
+# Test report
+
+## 2026-12-07 · Phase 06B
+
+The verified Supabase project still has all five reviewed migrations applied. No hosted settings or migrations were changed. Read-only comparison confirmed the localhost Site URL, existing localhost callbacks, guest sign-in, email confirmation, and no custom SMTP host or user.
+
+| Check | Executed evidence |
+| --- | --- |
+| Build and dependencies | `npm ci` reproduced the lockfile. Lint, strict type checking, the production build and npm audit passed. Vite emitted the bundled dependency notices, including both font licenses. The hosting build rejected an absent or dummy site key, a foreign backend and a privileged key. |
+| Local deployment behavior | An HTTP harness using the Vercel rewrite and headers served all eleven tested paths, including invitations and private nested routes. JavaScript and the logo kept their proper content types. |
+| CAPTCHA frontend | Mocked Auth tests verified single-use tokens for guest, login and registration, expiry, failure recovery, invitation return and a missing-hosted-key block. Chrome loaded Cloudflare's official dummy widget on loopback at 390 px with the planned CSP. The real SDK sent its test token to a local mock Auth service and refreshed the challenge after simulated rejection. |
+| Hosted Auth regression | Two Chrome sessions against the real project from loopback verified guest sign-in, invite return, trip creation and join, shared itinerary, nested reload and logout. The harness verified cleanup of its own trip and guests. This run used the existing hosted Auth configuration. |
+| Repository and regressions | 121 automated tests passed (45 frontend suite, 28 utility suite, 48 PostgreSQL). Credential scans found no matches in 169 historical text blobs, the staged tree or the production bundle. The original product baseline, prior migrations and accepted landing match Phase 06. The historic Git author email is excluded from the planned publication by using a clean snapshot. |
+
+GitHub publication, protected hosting, production callbacks, real hosted CAPTCHA acceptance and rejection, SMTP delivery and public browser checks are pending. See the [deployment runbook](DEPLOYMENT.md).
+
+## 2026-12-07 · Phase 06
+
+After owner approval, Supabase CLI applied only `20261207183000_phase06_settleiq.sql` on production project `yimhxgpxxtfrzjicujiq`. Preflight found no conflicting objects, active expenses or closed trips. Post-apply history matched all five migrations and the follow-up dry-run found no pending migrations. The catalog confirmed report RLS and authenticated-only execution of the analytics and closure RPCs. Existing trip and ledger rows were outside the migration.
+
+| Phase 06 acceptance scenarios | Executed evidence |
+| --- | --- |
+| 1–9 · Analytics and reconciliation | Hosted Rajasthan expenditure, paid and consumed balances, categories, dates and location buckets reconciled. Local PostgreSQL verified timezone day boundaries, pre-trip and post-trip dates, archived labels, void exclusion, empty results and departed-member debts. |
+| 10–18 · SettleIQ | The greedy counterexample required four exact transfers. An independent exhaustive recipient search agreed for 220 randomized cases. Tests checked total transfer amounts, determinism, invalid inputs, circular and zero balances, exact mode at 16, heuristic mode above 16 and values at the signed 64-bit ledger limit. |
+| 19–25 · Closure and security | Hosted tests denied visitor and member closure, outsider reads, direct report updates and closed ledger and settings writes. Duplicate closure returned one receipt. A simultaneous expense and closure left one reconciled snapshot. A later profile rename left the report identical. Local PostgreSQL rejected an expense-level mismatch even when aggregate shares reconciled. |
+| 26–27 · Official Rajasthan | Four independent hosted guests exercised the FairSplit fixture. ₹12,600 in expenditure comprised ₹9,000 Stay, ₹2,400 Food and ₹1,200 Transport. Neha had no earlier shares. The plan reduced seven directed obligations to three transfers totaling ₹4,900. Riya pays Aman ₹1,700, Karan pays Aman ₹2,900, and Neha pays Aman ₹300. Authorized sessions received identical finalized snapshots. |
+| 28 · Desktop and mobile | Two Chrome guest sessions at 1366 × 900 and 390 × 844 used the local production build with hosted Supabase. Actual expenses drew all three charts. Checks covered mobile layout, settlement copy, dialog cancel and admin confirmation, member report reload, and read-only expenses after closure. |
+| 29 · Regression | 114 tests passed, including 40 frontend suite tests, 26 utility suite tests and 48 PostgreSQL tests. Lint, strict type checking, production build, npm audit, and source and bundle credential scans passed. |
+
+The hosted API and browser harnesses verified cleanup of their own disposable trips and accounts. Public hosting and production Auth configuration, SMTP delivery, and CAPTCHA remain release gates.
+
+## 2026-12-07 · Phase 05
+
+The owner approved the single reviewed migration `20261207170000_phase05_fairsplit.sql` on `yimhxgpxxtfrzjicujiq`. Preflight found zero expenses and shares, no name collisions and RLS enabled. The migration adds three nullable expense columns and two public RPCs. Hosted migration history now matches all four local versions. The follow-up dry-run found no pending work. Catalog checks verified authenticated-only execution and the invoker read and definer write boundaries.
+
+| Phase 05 acceptance scenarios | Executed evidence |
+| --- | --- |
+| 1–12, 38–39 · Amounts, splitting and reconciliation | TypeScript verified zero-, two- and three-decimal currencies, unsupported precision, validation, and 300 randomized equal splits. PostgreSQL verified ₹1,000 remainder ordering, persisted zero shares, partial splits, payer exclusion, invalid exact splits, foreign or duplicate members and malformed amounts. It reconciled 24 randomized ledger operations and exact totals above JavaScript's safe integer range, then denied a write beyond the trip cap. |
+| 13–25 · Participation, commitments and history | PostgreSQL verified inclusive join and exclusive departure, scheduled departure, historical payer, and revalidation on date changes. Hosted tests verified admin-only fixed-cost overrides, later joins and departure retaining existing allocations, and metadata edits keeping the saved shares. |
+| 26–30 · Edits, voids and locations | Hosted writes and Chrome checks verified updated paid, share, and net values after an edit and restoration after a void. Local tests rejected foreign and archived new associations and read an existing archived link. Both stop and leg links were exercised. The local currency guard still applied after the only expense was voided. |
+| 31–37 · Authorization and concurrency | Hosted visitor, outsider, inactive member, peer-write, direct-write and closed-trip checks passed. Independent creates both persisted, duplicate requests returned one ID, conflicting reuse failed and only one concurrent edit won. Expense submission and participation edits serialized, and stale selections were rejected. A forced local share insert failure left neither an expense nor an idempotency record. |
+| 40–41 · Official Rajasthan fixture | Four hosted guests reproduced ₹12,600 in expenses. Paid, personal share, and net were ₹9,000 / ₹4,100 / +₹4,900 for Aman, ₹2,400 / ₹4,100 / −₹1,700 for Riya, ₹1,200 / ₹4,100 / −₹2,900 for Karan, and ₹0 / ₹300 / −₹300 for Neha. Earlier hotel and dinner shares excluded Neha and all nets summed to zero. Independent sessions read the same ledger. The fixture is kept in `tests/database/expenses.test.ts`. |
+| 42 · Desktop and mobile-width browser | Two independent Chrome guest sessions at 1366 × 900 and 390 × 844 exercised mobile equal creation and exact editing, a location link and notes, desktop details and search, Members balances, reload, and deletion. No horizontal overflow was detected. The browser served the local production build against hosted Supabase. |
+| Regression | All 101 tests passed (56 frontend and money utility tests, 45 disposable PostgreSQL tests). ESLint, strict TypeScript, Vite build, npm audit, and the staged-source and bundle credential checks passed. |
+
+The hosted API and browser checks verified cleanup of the disposable accounts and trips. Public frontend deployment, SMTP delivery and CAPTCHA remain pending.
+
+## 2026-12-07 · Phase 04
+
+Supabase CLI dry-run selected only `20261207161000_phase04_itinerary.sql` for TripSplit production `yimhxgpxxtfrzjicujiq`. The owner approved that migration and isolated hosted testing. The apply returned that single version, migration history matched all three local versions, and the follow-up dry-run found no pending migrations. The catalog confirmed an invoker route reader and a definer route saver with execution granted only to the authenticated API role. Auth settings were outside the migration.
+
+| Phase 04 acceptance scenarios | Executed evidence |
+| --- | --- |
+| 1–11 · Edit stops, schedules, order and modes | Chrome created the four-stop Rajasthan route, added Ajmer and displayed the saved 90-minute stay and notes. PostgreSQL tests exercised manual stays, endpoint edits, all six modes, reconnection, mode changes and invalid chronology. |
+| 11–16 · Directed adjacency and cancellation | In hosted Supabase, Delhi to Jaipur remained Train and Pushkar to Udaipur remained Bus with the same leg IDs. The replaced leg left the active route. Chrome blocked a save until new modes were chosen and verified a canceled draft after reload. Local PostgreSQL rejected missing, duplicate, reversed and foreign links and fewer than two stops. |
+| 17 · Historical integrity | Hosted tests attached two disposable expenses to an Ajmer stop and an incoming leg. Removal archived both rows, preserved the original leg mode, and retained both expenses and their allocations. Local PostgreSQL also verified preservation when an expense-linked leg changes mode. |
+| 18–23 · Authorization and concurrency | Hosted visitor and outsider requests were denied. A departed member could read and could not write, and a closed trip rejected editing. Direct writes were denied. Two simultaneous route saves produced one success and one `40001` conflict. Replay returned the same revision, a rejected route left the snapshot intact, and simultaneous route, settings and participation edits all persisted. |
+| 24–27 · Shared browser persistence and layout | Two independent Chrome guest sessions at 1366 × 900 and 390 × 844 used the hosted backend. The member saved the insertion and the admin saw it on reload. The admin used the keyboard move button, saved the reorder, and the member saw it on reload. Pointer drag also reordered the draft. The mobile timeline and editor fit without horizontal scrolling, and the overview and My Trips showed the saved route information. |
+| Regression and credential checks | `npm.cmd test` passed all 84 tests (49 frontend, 35 disposable PostgreSQL). Lint, strict type checking, production build and npm audit passed. The staged-source and production bundle credential scans passed. The product spec, accepted landing and both earlier migrations matched the prior checkpoint. |
+
+The official route changed from **Delhi → Jaipur → Pushkar → Udaipur** to **Delhi → Jaipur → Ajmer → Pushkar → Udaipur**. The new legs used Walking and Bike or two-wheeler. The hosted API and browser harnesses confirmed cleanup of their disposable trips and guest accounts. The frontend checks used a locally served production build against hosted Supabase. Public deployment, SMTP delivery and CAPTCHA challenge verification remain pending.
+
+## 2026-12-07 · Phase 03
+
+The owner approved the reviewed Phase 03 migration and the scoped guest Auth change on `yimhxgpxxtfrzjicujiq`. Migration history shows `20261207110000` and `20261207152000` applied. The hosted catalog confirmed seven authenticated-only workspace RPCs, RLS on the private attempt counter, and denial of direct trip and roster writes. Hosted email registration remains enabled with confirmation required.
+
+| Phase 03 acceptance scenarios | Executed evidence |
+| --- | --- |
+| 1–6 · Trip creation and persistence | Hosted guest RPC created one trip, administrator, two endpoints and train leg. Concurrent retries produced the same ID. Chrome reloaded the saved trip. The local suite forced failure at final leg insertion and verified rollback of the trip, membership, stops and request journal. |
+| 7–13 · Invitations and isolation | Hosted link/code redemption, one-use accounting, invalid/expired/revoked rejection, scoped admin listing, member revocation denial, digest protection and unrelated denial passed. A local test confirmed persisted invalid attempts and the rate limit. |
+| 14–20 · Participation and historical access | Hosted tests preserved actual joining time, audited both adjustments, kept scheduled departures active, rejected last-admin scheduling, denied writes after departure and prevented reactivation by old invitation. The departed guest retained trip access. |
+| 21–22 · Concurrency | Hosted overlapping settings and membership writes retained both changes. Stale settings and membership versions were denied. Concurrent join/redeem and join/revoke produced one consistent membership outcome. |
+| 23–26 · Genuine guest collaboration | Four independent hosted guest identities provisioned their own names and followed normal RLS. Two isolated Chrome sessions signed up as guests against Supabase, preserved the incoming invitation through onboarding, and saw the same trip and scheduled membership after refresh. |
+| 27 · Responsive workspace | Chrome verified desktop membership and mobile create/member layouts, including saving a scheduled departure at 390 px without horizontal overflow. |
+| 28 · Regression and credentials | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`, `npm.cmd test` and Supabase config validation passed. All 73 tests passed, including 29 disposable PostgreSQL tests and 44 frontend tests. Staged-source, bundle and artifact checks passed. The accepted landing, mandatory spec, prior migration and lockfile were preserved. |
+
+Both hosted harnesses verified cleanup of their own accounts and trips. Privileged access was used for fixture expiry setup, audit readback and cleanup. Authorization assertions used ordinary guest JWTs or the unauthenticated API role. Public SMTP delivery and CAPTCHA challenge integration remain unverified. Route editing, expenses, settlement and the seeded evaluator demo remain in their scheduled phases.
+
+## 2026-12-07 · Phase 02 hosted verification
+
+The owner approved the reviewed migration and isolated verification. Supabase production project `yimhxgpxxtfrzjicujiq` passed the checks below. Hosted Auth verification used disposable accounts and genuine JWT sessions.
+
+| Check | Observed result |
+| --- | --- |
+| Approved migration and history | Rechecked the file hash and dry-run, then applied only `20261207110000_phase02_foundation.sql` with no seeds, roles or Vault changes. History matched version `20261207110000` and a follow-up dry-run found nothing pending. |
+| Hosted schema, RLS and permissions | PostgreSQL 17.12 had the expected ten tables with RLS enabled, eight application policies and fourteen named constraints. Anonymous roles had no app table or column access. Authenticated table-level writes were denied. Profile updates were limited to `display_name` and `avatar_url`, scoped by RLS. The private schema had no client access. Only `authenticated` could execute the application profile RPC among the browser roles. Its definer search path was empty. |
+| Hosted PostgreSQL integrity | Two disposable trips exercised thirteen invalid changes, including duplicate memberships and shares, cross-trip payer/participant/route references, invalid amounts and membership dates, currency edits and deletion of retained references. The test confirmed history after departure, stop archival and closure, then rolled its checks back. |
+| Genuine hosted Auth | Supabase generated and redeemed a signup confirmation token. Four independent email/password sessions verified their identity and idempotent profile provisioning. An SDK session survived client recreation and token refresh. Logout cleared all four SDK sessions and persisted storage. |
+| Genuine hosted API roles | Admin, active member and inactive member could read authorized records. An unrelated account only saw its own trip. Anonymous reads and profile provisioning, direct trip writes, membership insertion and promotion, invitation digest reads, and protected profile writes were denied. Own display-name updates succeeded and peer edits affected zero rows. |
+| Browser with real hosted Auth | Chrome loaded the protected account flow in the production build at a mobile viewport. It signed in against Supabase, loaded the real profile, retained the session after reload, and redirected to sign-in after logout. |
+| Auth callbacks and configuration | Added and read back only the exact `http://localhost:5173/auth` and `http://127.0.0.1:5173/auth` allowlist entries. Hosted email signup stayed enabled and confirmation remained required. SMTP confirmation email delivery remains untested. |
+| Cleanup and schema types | Confirmed zero generated Auth users and trip records remained. The CLI-generated hosted types matched the checked-in row, insert and update types for all eight public tables, all seven enums, and the profile RPC return shape. |
+| Regression and credential checks | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test` and `npm.cmd run build` passed. All 60 tests passed, including 39 frontend and 21 disposable PostgreSQL tests. The npm audit reported zero vulnerabilities. The lockfile matched the manifest. The credential scan passed, and the finalized spec, design, and application source matched the implementation checkpoint. |
+
+## 2026-12-07 · Phase 02 hosted preflight before approval
+
+The owner confirmed password rotation. Supabase CLI 3.5.0 authenticated, listed TripSplit, and linked this workspace to `yimhxgpxxtfrzjicujiq`. The linked reference was verified and the link state is ignored by Git.
+
+| Check | Observed result |
+| --- | --- |
+| Remote migration history | No migrations applied. Local version `20261207110000` is pending. |
+| Read-only hosted schema inspection | PostgreSQL 17.12. No conflicting public tables, types or application functions. The `tripsplit_private` schema is unused. Supabase Auth dependencies and API roles are present. The platform's `ensure_rls` event trigger is enabled. PostgreSQL retains some default privileges, which the migration explicitly revokes for the new tables. |
+| Migration review and `db push --skip-vault --dry-run` | Passed for production project `yimhxgpxxtfrzjicujiq`. The CLI selected only `20261207110000_phase02_foundation.sql`, with no seeds or roles. The migration adds ten tables, RLS, grants and profile provisioning without deleting data. |
+| Read-only Auth configuration diff | The redirect allowlist lacks the exact `http://localhost:5173/auth` and `http://127.0.0.1:5173/auth` callbacks. |
+
+The owner approved the reviewed migration and isolated verification after this preflight.
+
+## 2026-12-07 · Phase 02 local checkpoint before remote apply
+
+At the local checkpoint, hosted Supabase connectivity was checked through public endpoints. Hosted migration and authenticated tests were still pending.
+
+| Check | Observed result |
+| --- | --- |
+| Independent Phase 01 audit at `048830a` | Clean starting tree. Original manifest and lockfile matched. Lint, strict types, 14 tests and build passed. Confirmed that the accepted landing source, photo, logo and authoritative product spec match the baseline. The official PDF still matches the release case coverage and Rajasthan fixture. |
+| `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` | Passed. Vite emitted a separate Auth chunk, plus the landing photo and local fonts. |
+| `npm.cmd test` | 60 passed in four files. This includes 39 frontend tests and 21 PostgreSQL tests. |
+| Frontend and SDK with mock HTTP | Missing configuration, startup and retry states, email and password validation, email confirmation feedback, duplicate submission, invalid credentials, guarded routes, safe redirects, profile retry, persisted sessions and logout passed. |
+| Disposable PostgreSQL | Applied the real migration through PGlite with simulated Supabase roles and identity claims. Verified 10 RLS-enabled tables, composite references, monetary bounds, membership uniqueness and timestamps, immutable join and currency constraints, rollback, and history after departure, archival and closure. |
+| Ordinary SQL roles | Admin, active member and inactive member could read their own trip data. A separate authenticated actor was isolated to a different trip. Anonymous reads, direct writes, role escalation, invitation digests and private metadata were denied. Own-profile provisioning and field edits passed. |
+| `npm.cmd run db:types` and Supabase CLI 3.5.0 `config validate` | Catalog generation reproduced the checked-in TypeScript types. CLI configuration passed with zero warnings. The additive migration review found no destructive data or schema statements. |
+| Local Chrome | Production preview rendered the original fonts and hero, a direct nested preview survived refresh, and the configured auth page loaded. The 390-pixel dev view passed local validation, password visibility, mocked registration and invalid login, safe invitation return, profile load, reload persistence and logout. The browser harness blocked hosted writes. |
+| Hosted Auth and Data API | The TripSplit Auth settings endpoint returned HTTP 200. Email registration was enabled and automatic confirmation was off. The Data API root returned HTTP 401 in the unauthenticated probe. |
+| Git ignores and credential scan | `.env.local`, caches, dependencies, build output and CLI link state are ignored. The inspected project files had no matching credential markers. The production build contained the intended publishable key in the lazy Auth chunk and no matching private credential markers. |
+| Hosted project management and migration | The official CLI reported that it required account login. Linked schema, remote migration history, dry-run, migration application, API role tests and real confirmation email delivery were not verified. Dashboard redirect, SMTP, automatic-grants and automatic-RLS settings still require owner inspection. |
+
+Local dependencies are `@supabase/supabase-js@2.120.0` and development-only `@electric-sql/pglite@0.6.2`. Supabase CLI ran through a pinned npm invocation. See the [README](../README.md) for the gated migration workflow and Auth configuration.
+
+## 2026-12-07 · Phase 01
+
+Environment used for these checks was Windows PowerShell 5.1, Node 24.14.0, npm 11.9.0 and Git 2.54.0.windows.1.
+
+| Command | Observed result |
+| --- | --- |
+| `node --version`, `npm.cmd --version`, `git --no-optional-locks status --short --branch` | Verified the expected toolchain and the initial empty Git repository on `main`. |
+| `npm.cmd install --save-exact` and `npm.cmd install --save-dev --save-exact` | Installed and pinned runtime and development dependencies in approved registry sessions. The final npm install audit found zero reported vulnerabilities. |
+| `npm.cmd install --package-lock-only --offline --cache .npm-cache --ignore-scripts --no-audit --no-fund` | Lockfile updated to reflect the compatible Node.js engine range. Node verified that the root engines, runtime dependencies and dev dependencies matched the manifest. |
+| `npm.cmd ci --offline --cache .npm-cache --no-audit --no-fund` | Clean install from the generated lockfile and populated cache succeeded. npm installed 262 packages on this Windows machine. |
+| `npm.cmd ls --depth=0` | All pinned direct dependencies resolved. |
+| `npm.cmd run lint` | Passed with ESLint 10 and zero warnings. |
+| `npm.cmd run typecheck` | Passed with strict TypeScript. |
+| `npm.cmd test` | 14 passed in one file. Coverage includes the landing page, skip link, workspace navigation and focus, all 11 planned direct routes, and not-found recovery. |
+| `npm.cmd run build` | Passed, including type checking. Vite emitted the site, bundled fonts and WebP artwork into `dist/`. |
+| Local Chrome against Vite's `preview` and development modes | Rendered successfully. At 1440 × 1000, 390 × 844 and 320 × 720 the landing page had no horizontal overflow and loaded the hero and both local fonts. Keyboard Tab reached the skip link. The workflow anchor, workspace focus, mobile layout and a direct nested route refresh passed. No browser exceptions or failed HTTP resources were observed. |
+| `git check-ignore` and credential-pattern scan with `rg` | Confirmed local environment files and generated dependency/build directories are ignored, `.env.example` is eligible for tracking, and no searched private-key, service-key or JWT patterns were found. |
+
+The PDF and pasted request were reviewed independently. The preserved product specification matches sections 1–17 of the supplied master specification. The initial npm warning for unsupported ESLint 9 was resolved by upgrading to ESLint 10. The browser check was corrected to account for Windows scrollbar width and passed on the final build. No unresolved Phase 01 test failure remains.
+
+Release verification is pending for authentication, database policies and concurrency, shared persistence, financial calculations, map integrations, touch interaction, and public deployment. The Chrome checks cover viewport sizes and keyboard navigation in the foundation.

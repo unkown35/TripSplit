@@ -1,0 +1,74 @@
+@layer components {
+  .expense-panel, .expense-form { min-width: 0; }
+  .expense-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem 1.5rem;
+    margin-block: .9rem;
+  }
+  .expense-summary:empty { display: none; }
+  .expense-summary > div {
+    flex: 1 1 10rem;
+    display: grid;
+    gap: .2rem;
+    padding: .65rem .85rem;
+    border-radius: .65rem;
+    background: var(--color-forest);
+    color: var(--color-surface);
+  }
+  .expense-summary > div strong { font-size: 1.3rem; }
+  .expense-balance { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; margin-block: .55rem; }
+  .expense-balance dt, .expense-recent small { color: var(--color-muted); font-size: .84rem; }
+  .expense-balance dd { font-weight: 750; }
+  .expense-filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .65rem; margin-block: .8rem; }
+  .expense-card { border-top: 1px solid var(--color-line); }
+  .expense-card summary {
+    cursor: pointer;
+    min-height: 56px;
+    padding: .6rem .15rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .65rem;
+    align-items: center;
+  }
+  .expense-card summary::-webkit-details-marker { display: none; }
+  .expense-card summary:hover .expense-description strong, .expense-card details[open] summary .expense-description strong {
+    color: var(--color-deep-teal);
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+  .expense-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; color: var(--color-deep-teal); background: var(--color-soft); border-radius: .55rem; }
+  .expense-description { display: grid; }
+  .expense-description span { color: var(--color-muted); font-size: .85rem; }
+  .expense-detail { margin-inline-start: 2.9rem; margin-bottom: .8rem; display: grid; gap: .45rem; }
+  .expense-notes { white-space: pre-wrap; }
+  .expense-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
+  .expense-actions button, .expense-people button { min-height: 44px; }
+  .expense-shares li, .expense-recent li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .2rem .7rem; padding-block: .35rem; border-top: 1px solid var(--color-line); }
+  .expense-shares small { width: 100%; color: var(--color-muted); }
+  .expense-recent { margin-block: .5rem; }
+  .expense-recent small { display: block; }
+  .expense-check { display: flex; align-items: center; gap: .55rem; min-height: 44px; cursor: pointer; }
+  .expense-check input { width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--color-deep-teal); }
+  .expense-people {
+    display: grid;
+    min-width: 0;
+    padding: .65rem;
+    border: 1px solid var(--color-line);
+    border-radius: .65rem;
+  }
+  .expense-people legend { font-weight: 750; padding-inline: .3rem; }
+  .expense-person { border-top: 1px solid var(--color-line); padding: .25rem 0 .4rem; }
+  .expense-person-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 .5rem; }
+  .expense-person > .trip-muted { font-size: .84rem; }
+  .expense-exact { width: min(8rem, 100%); }
+  .expense-allocation { display: flex; flex-wrap: wrap; gap: .35rem .85rem; padding: .65rem; background: var(--color-soft); border-radius: .6rem; }
+}
+
+@media (max-width: 540px) {
+  .expense-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .expense-filters label:first-child { grid-column: 1 / -1; }
+  .expense-card summary { grid-template-columns: auto minmax(0, 1fr); }
+  .expense-card summary > strong { grid-column: 2; }
+  .expense-detail { margin-inline-start: 0; }
+}

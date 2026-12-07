@@ -1,0 +1,15 @@
+project_id = "tripsplit"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+
+[auth]
+enabled = true
+enable_anonymous_sign_ins = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/auth", "http://127.0.0.1:5173/auth"]
+
+[auth.email]
+enabled = true
+enable_confirmations = true
