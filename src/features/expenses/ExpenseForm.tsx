@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { formatMinor, minorInput, parseMinor, equalShares, decimalPlaces } from '../../lib/money'
+import { formatMinor, minorInput, decimalPlaces } from '../../lib/money'
 import type { Json } from '../../lib/supabase/database.types'
 import { result, tripClient } from '../trips/data'
 import { useMutationId, useTripAction } from '../trips/requests'
 import { useTrip } from '../trips/trip-context'
 import { modes, tripLocalInput, tripLocalToUtc } from '../trips/trip-input'
-import { categories, eligibility } from './ledger'
+import { categories, eligibility, eligibleOnExpenseDate as eligible } from './ledger'
 import type { Expense, Split } from './ledger'
-
-const eligible = 'Eligible on expense date'
-type Selection = { exact: string; reason: string }
+import { previewExpenseAllocation } from './expense-allocation'
+import type { ExpenseSelection } from './expense-allocation'
 
 export function ExpenseForm({ expense, close, saved }: { expense: Expense | undefined; close: () => void; saved: (message: string) => void }) {
   const { trip, members, stops, legs, viewerId, canManage, canEditRoute, attendance } = useTrip()
@@ -23,7 +22,7 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
   const [fixed, setFixed] = useState(expense?.is_fixed ?? false)
   const existingLocation = expense?.stop_id ? 'stop/'+expense.stop_id : expense?.leg_id ? 'leg/'+expense.leg_id : ''
   const [location, setLocation] = useState(existingLocation)
-  const [selected, setSelected] = useState<Record<string, Selection>>(() => Object.fromEntries(
+  const [selected, setSelected] = useState<Record<string, ExpenseSelection>>(() => Object.fromEntries(
     expense ? expense.shares.map(share => [share.member_id, { exact: minorInput(share.amount_minor, currency), reason: share.override_reason ?? '' }])
       : members.filter(member => eligibility(member, initialTime) === eligible).map(member => [member.id, { exact: '', reason: '' }]),
   ))
@@ -36,23 +35,11 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
   let timeError = ''
   try { occurred = equality === originalLocal ? initialTime : tripLocalToUtc(date, trip.timezone) }
   catch (error) { timeError = error instanceof Error ? error.message.replace('participation', 'expense') : 'Choose an expense date.' }
-  const ids = Object.keys(selected)
-  let total: bigint | undefined
-  let shares = new Map<string,bigint>()
-  let previewError = ''
-  try {
-    total = parseMinor(amount,currency)
-    if (split === 'equal') shares = equalShares(total,ids)
-    else {
-      if (!ids.length) throw new Error('Select at least one participant.')
-      shares = new Map(ids.map(id => [id,parseMinor(selected[id]!.exact,currency,true)]))
-    }
-  } catch (error) { previewError = error instanceof Error ? error.message : 'Check the allocation.' }
-  const allocated = [...shares.values()].reduce((sum, value) => sum + value,0n)
-  const remaining = total === undefined ? null : total-allocated
+  const selections = Object.entries(selected)
+  const { total, shares, allocated, remaining, error: previewError } = previewExpenseAllocation(amount, currency, split, selections)
   const financeChanged = !expense || amount !== minorInput(expense.amount_minor,currency) || occurred !== expense.occurred_at
     || payer !== expense.payer_member_id || split !== expense.split_type || fixed !== expense.is_fixed
-    || ids.length !== expense.shares.length || expense.shares.some(share => {
+    || selections.length !== expense.shares.length || expense.shares.some(share => {
       const pick = selected[share.member_id]
       return !pick || pick.reason.trim() !== (share.override_reason ?? '')
         || (split === 'exact' && pick.exact !== minorInput(share.amount_minor,currency))
@@ -68,14 +55,14 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
     ? new Map(attendanceRead.data.filter(row => row.stop_id === associatedStop.id).map(row => [row.member_id, row.preference])) : null
   const payerMember = memberMap.get(payer)
   const payerEligible = payerMember && eligibility(payerMember,occurred) === eligible
-  const invalid = ids.some(id => {
+  const invalid = selections.some(([id, selection]) => {
     const member = memberMap.get(id)
-    return !member || (eligibility(member,occurred) !== eligible && (!canManage || !selected[id]?.reason.trim()))
+    return !member || (eligibility(member, occurred) !== eligible && (!canManage || !selection.reason.trim()))
   })
-  function editSelection(id: string, value?: Selection) {
+  function editSelection(id: string, value?: ExpenseSelection) {
     setSelected(current => {
       const next = { ...current }
-      if (value) next[id]=value
+      if (value) next[id] = value
       else delete next[id]
       return next
     })
@@ -102,15 +89,18 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
             if (remaining !== 0n) throw new Error('The allocated shares must exactly match the expense amount.')
             change.financial = {
               amount_minor: total.toString(), occurred_at: occurred, payer_member_id: payer, split_type: split, is_fixed: fixed,
-              participants: [...ids].sort().map(id => ({
-                member_id: id,
-                ...(split === 'exact' && { amount_minor: shares.get(id)!.toString() }),
-                ...(selected[id]!.reason.trim() && { override_reason: selected[id]!.reason.trim() }),
-              })),
+              participants: Object.keys(selected).sort().map(id => {
+                const reason = selected[id]?.reason.trim()
+                return {
+                  member_id: id,
+                  ...(split === 'exact' && { amount_minor: shares.get(id)!.toString() }),
+                  ...(reason && { override_reason: reason }),
+                }
+              }),
             }
           }
-          const input = { p_trip:trip.id, p_expense:expense?.id ?? null, p_version:expense?.version ?? null, p_change:change }
-          const response = await tripClient().rpc('write_trip_expense',{...input,p_request:shortcut.forInput(input)})
+          const input = { p_trip: trip.id, p_expense: expense?.id ?? null, p_version: expense?.version ?? null, p_change: change }
+          const response = await tripClient().rpc('write_trip_expense', { ...input, p_request: shortcut.forInput(input) })
           if (response.error?.code === '40001') setConflict(true)
           result(response)
           saved(expense ? 'Expense updated.' : 'Expense added.')
@@ -137,8 +127,11 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
         {financeChanged && occurred && payer && !payerEligible && <p className="auth-notice auth-notice--error trip-full">Choose a payer eligible on this date.</p>}
         <label className="trip-field">Split type<select value={split} onChange={event => {
           const next = event.target.value as Split
-          if (next==='exact' && split==='equal') {
-            setSelected(Object.fromEntries(ids.map(id => [id,{ ...selected[id]!, exact: shares.has(id) ? minorInput(shares.get(id)!,currency) : '' }])))
+          if (next === 'exact' && split === 'equal') {
+            setSelected(Object.fromEntries(selections.map(([id, selection]) => {
+              const share = shares.get(id)
+              return [id, { ...selection, exact: share === undefined ? '' : minorInput(share, currency) }]
+            })))
           }
           setSplit(next)
         }}><option value="equal">Equal split</option><option value="exact">Exact amounts</option></select></label>
@@ -179,6 +172,7 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
             const existing = expense?.shares.find(share => share.member_id===person.id)
             const preserve = !financeChanged && existing
             const override = financeChanged && pick && status!==eligible
+            const share = shares.get(person.id)
             return <div className="expense-person" key={person.id}>
               <div className="expense-person-top">
                 <label className="expense-check"><input type="checkbox" checked={!!pick} disabled={!pick && (!occurred || (status!==eligible && !canManage))}
@@ -186,7 +180,7 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
                   {person.displayName}
                 </label>
                 {pick && split==='equal' && <strong>{preserve ? formatMinor(existing.amount_minor,currency)
-                  : shares.has(person.id) ? formatMinor(shares.get(person.id)!,currency) : '—'}</strong>}
+                  : share === undefined ? '—' : formatMinor(share, currency)}</strong>}
                 {pick && split==='exact' && <label className="trip-field expense-exact"><span className="sr-only">Share for {person.displayName}</span>
                   <input inputMode="decimal" value={pick.exact} onChange={event => editSelection(person.id,{...pick,exact:event.target.value})} />
                 </label>}
@@ -215,7 +209,7 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
           {total !== undefined && <span>Total <strong>{formatMinor(total,currency)}</strong></span>}
           <span>Allocated <strong>{formatMinor(!financeChanged && expense ? expense.amount_minor : allocated,currency)}</strong></span>
           {financeChanged && remaining !== null && <span>{remaining < 0n ? 'Excess' : 'Remaining'} <strong>{formatMinor(remaining < 0n ? -remaining : remaining,currency)}</strong></span>}
-          {financeChanged && (amount || ids.length===0) && previewError && <span>{previewError}</span>}
+          {financeChanged && (amount || selections.length === 0) && previewError && <span>{previewError}</span>}
         </div>
         <label className="trip-field trip-full">Notes (optional)<textarea name="notes" rows={2} maxLength={2000} defaultValue={expense?.notes ?? ''} /></label>
         {action.error && <p className="auth-notice auth-notice--error trip-full" role="alert">{action.error}</p>}

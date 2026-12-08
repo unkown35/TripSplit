@@ -75,6 +75,12 @@ export function tripLocalInput(value: string, zone: string) {
   return zonedParts(new Date(value), zone)
 }
 
+export function formatTripDateTime(value: string, zone: string) {
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: zone, dateStyle: 'medium', timeStyle: 'short',
+  }).format(new Date(value))
+}
+
 export function tripLocalToUtc(value: string, zone: string) {
   const local = value.length === 16 ? value + ':00' : value
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(local)) throw new Error('Enter a valid participation date and time.')
