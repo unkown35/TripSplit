@@ -8,6 +8,12 @@
   .trip-page-header { margin-bottom: 1.15rem; }
   .trip-page-header h1 + p, .trip-muted { color: var(--color-muted); }
   .trip-page-header h1 { margin-block: .35rem; }
+  .trip-workspace { padding-block-start: clamp(1rem, 3vw, 2rem); }
+  .trip-workspace .trip-page-header { margin-bottom: .7rem; }
+  .trip-workspace h1 { font-size: clamp(1.75rem, 4vw, 2.65rem); }
+  .trip-header-actions { column-gap: .5rem; }
+  .trip-header-actions .action-link { min-height: 44px; padding: .55rem .75rem; }
+  .trip-workspace .trip-state { margin-block: .65rem; }
   .trip-state, .trip-people { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .9rem; }
   .trip-tag, .trip-people li {
     border-radius: 999px; background: var(--color-soft); color: var(--color-deep-teal);
@@ -37,9 +43,15 @@
     border-radius: .5rem; padding: .48rem .65rem; background: var(--color-canvas);
     font: inherit; color: var(--color-ink); font-size: 1rem; font-weight: 500;
   }
-  .trip-route { margin-top: .9rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--color-line); }
-  .trip-route li { margin-bottom: 1rem; }
-  .trip-route li p { margin-inline-start: 1.7rem; color: var(--color-muted); }
+  .trip-route { display: flex; flex-wrap: wrap; gap: .3rem .7rem; margin-top: .85rem; }
+  .trip-route li { min-width: 0; max-width: 100%; flex: 1 1 7.5rem; padding: .55rem .65rem; border-radius: .6rem; background: var(--color-soft); }
+  .trip-route li p { display: flex; align-items: center; gap: .35rem; margin-top: .35rem; color: var(--color-muted); font-size: .82rem; }
+  .trip-route li svg { flex-shrink: 0; }
+  .trip-route-number {
+    display: grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem;
+    border-radius: 50%; background: var(--color-forest); color: var(--color-surface); font-size: .75rem;
+  }
+  .trip-route .trip-route-gap { display: flex; align-items: center; color: var(--color-muted); font-size: .84rem; }
   .trip-members { margin-top: .7rem; }
   .trip-members > li, .trip-edit { border-top: 1px solid var(--color-line); padding-top: .75rem; margin-top: .75rem; }
   .trip-members > li .action-link { margin-top: .4rem; }
@@ -50,10 +62,11 @@
   .trip-page button:disabled { opacity: .68; cursor: wait; }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 800px) {
   .trip-shell { grid-template-columns: minmax(0, 1fr); }
-  .trip-nav { position: static; display: flex; flex-wrap: wrap; }
-  .trip-nav a { font-size: .9rem; }
+  .trip-nav { position: static; display: flex; gap: .1rem; padding: .35rem; overflow-x: auto; scrollbar-width: thin; }
+  .trip-nav a { flex: 0 0 auto; white-space: nowrap; gap: .35rem; padding-inline: .55rem; font-size: .86rem; }
+  .trip-nav a:focus-visible { outline-offset: -3px; }
 }
 
 @media (max-width: 520px) {
@@ -129,8 +142,12 @@
 .attendance-editor p { flex-basis: 100%; }
 .demo-entry { display: grid; justify-items: start; gap: .85rem; max-width: 44rem; }
 .demo-guide { border-inline-start: .25rem solid var(--color-deep-teal); }
-.demo-guide summary { cursor: pointer; font-weight: 700; padding-block: .4rem; }
-.demo-guide p { margin-block: .6rem; }
-.demo-guide ol { list-style: decimal inside; display: grid; gap: .65rem; margin-block: .8rem; }
-.demo-guide a { color: var(--color-deep-teal); font-weight: 650; text-decoration: underline; }
+.demo-guide summary { cursor: pointer; font-weight: 750; padding-block: .4rem; }
+.demo-guide p { color: var(--color-muted); margin-block: .3rem; }
+.demo-guide ul { display: flex; flex-wrap: wrap; gap: 0 .8rem; }
+.demo-guide a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-deep-teal); font-weight: 650; text-decoration: underline; }
+.trip-activity { margin-top: .5rem; }
+.trip-activity li { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .55rem; padding: .55rem 0; border-top: 1px solid var(--color-line); }
+.trip-activity svg { color: var(--color-deep-teal); flex: none; }
+.trip-activity time { margin-inline-start: auto; color: var(--color-muted); font-size: .83rem; }
 .trip-actions .action-link { min-height: 44px; }

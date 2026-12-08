@@ -115,10 +115,23 @@ export default function ItineraryMapCanvas({ apiKey, route, selected, select, ce
   }, [ready, route, select])
 
   useEffect(() => {
-    if (!ready) return
+    const instance = map.current
+    if (!ready || !instance || !route) return
     for (const [id,node] of markerElements.current) node.setAttribute('aria-pressed', String(id === selected))
-    const match = route?.markers.find(marker => marker.id === selected)
-    if (match) map.current?.easeTo({center:match.coordinates, duration:0})
+    const match = route.markers.find(marker => marker.id === selected)
+    if (!match) return
+    const point = instance.project(match.coordinates)
+    const nearest = route.markers.reduce((gap, marker) => {
+      if (marker.id === match.id) return gap
+      const distance = instance.project(marker.coordinates).dist(point)
+      return distance > 0 ? Math.min(distance, gap) : gap
+    }, Infinity)
+    const zoom = instance.getZoom()
+    instance.easeTo({
+      center: match.coordinates,
+      zoom: nearest < 40 ? Math.min(instance.getMaxZoom(), zoom + Math.log2(56 / nearest)) : zoom,
+      duration: 0,
+    })
   }, [selected, route, ready])
 
   useEffect(() => {
@@ -158,5 +171,12 @@ export default function ItineraryMapCanvas({ apiKey, route, selected, select, ce
       </ul>}
       {!apiKey && <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">Report a map issue</a>}
     </div>}
+    {route && route.markers.length > 1 && <ul className="route-map-stop-index" aria-label="Select a mapped stop">
+      {route.markers.map(stop => <li key={stop.id}>
+        <button type="button" aria-pressed={stop.id === selected} onClick={() => select?.(stop.id)}>
+          <span aria-hidden="true">{stop.number}</span>{stop.name}
+        </button>
+      </li>)}
+    </ul>}
   </>
 }

@@ -12,9 +12,9 @@ On the public site, select **Explore demo**, continue as a guest and complete Tu
 
 The editable Rajasthan demo is private. You play Aman alongside three example travellers. The five stops and ₹12,600 ledger illustrate how Neha's Day 4 arrival affects her expenses. Open **Settlement** to see three proposed transfers totaling ₹4,900. [Evaluator walkthrough](docs/SUBMISSION.md)
 
-![TripSplit public landing page with the Explore demo action and a Rajasthan-inspired road photograph](docs/screenshots/production-landing.webp)
+![TripSplit public landing page with the Explore demo action and a Rajasthan-inspired road photograph](docs/screenshots/phase09b/public-landing.webp)
 
-The map screenshot uses the saved Rajasthan coordinates with real tiles in a local fixture. [Public mobile landing page](docs/screenshots/production-mobile.webp) · [Rajasthan map](docs/screenshots/rajasthan-map-local.webp)
+The gallery shows the released frontend rendered locally with the official Rajasthan database demo. The map uses real OpenStreetMap tiles. [Public mobile landing](docs/screenshots/phase09b/public-mobile-landing.webp) · [Overview](docs/screenshots/phase09b/overview.webp) · [Mobile overview](docs/screenshots/phase09b/mobile-overview.webp) · [Itinerary](docs/screenshots/phase09b/itinerary.webp) · [Map](docs/screenshots/phase09b/map.webp) · [Participation](docs/screenshots/phase09b/participation.webp) · [FairSplit](docs/screenshots/phase09b/fair-split.webp) · [Analytics](docs/screenshots/phase09b/analytics.webp) · [SettleIQ](docs/screenshots/phase09b/settlement.webp)
 
 ## Features
 
@@ -48,6 +48,6 @@ The build includes strict type checking. Database tests run the migrations in di
 
 React, TypeScript, Vite and Tailwind render the app. TanStack Query manages trip reads and refreshes. PostgreSQL enforces trip boundaries, write permissions, checked versions and financial invariants. Recharts renders spending charts, dnd-kit supports route ordering, and MapLibre loads on demand. [Architecture](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md)
 
-The latest local regression run passed **134 tests**. Lint, strict type checking and the build passed. The protected browser checklist verified genuine guest demo onboarding and street-level OpenStreetMap imagery. Hosted PostgreSQL verified both independent demo copies and the same reconciled ₹12,600 ledger in each. Production routing and CAPTCHA rejection passed. External email confirmation and recovery delivery remain unverified without custom SMTP. Guest access works without email. [Test report](docs/TEST_REPORT.md)
+The Phase 09B release passed **135 tests**, lint, strict type checking and the hosting build. The protected demo browser check verified genuine guest onboarding and street-level OpenStreetMap imagery. Hosted PostgreSQL verified two independent demo copies at ₹12,600 and a rollback-only ordinary ₹400.01 split through closure. The public invitation passed. Public expense-through-closure and live delivery across two browsers remain open. Custom SMTP is unavailable. Guest access works without email. [Test report](docs/TEST_REPORT.md)
 
 Codex assisted development of the original code, tests and configuration. OpenAI image generation created the landing photograph. Inter and Plus Jakarta Sans use the SIL Open Font License 1.1. The build generates frontend dependency notices in `dist/licenses/frontend.md`. [Development and asset provenance](docs/PROMPT_LOG.md) · [Attributions](docs/DEPLOYMENT.md#assets-and-dependencies)

@@ -73,18 +73,39 @@
   .expense-detail { margin-inline-start: 0; }
 }
 .trip-budget {
-  margin-block: 1rem;
-  padding-block-start: 0.8rem;
+  margin-block: .8rem;
+  padding-block-start: .65rem;
   border-top: 1px solid var(--color-line);
+  --budget-fill: var(--color-deep-teal);
 }
+.trip-budget[data-budget="Approaching budget"] { --budget-fill: var(--color-amber); }
+.trip-budget[data-budget="Budget reached"], .trip-budget[data-budget="Over budget"] { --budget-fill: #b34628; }
+.budget-caption { color: var(--color-muted); font-size: .88rem; margin-top: .25rem; }
 .trip-budget progress {
   display: block;
   width: 100%;
-  accent-color: var(--color-deep-teal);
-  margin-block: 0.6rem;
+  height: .55rem;
+  margin-block: .5rem;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-soft);
+  accent-color: var(--budget-fill);
 }
-.trip-budget [data-budget="Over budget"],
-.trip-budget [data-budget="Budget reached"],
-.trip-budget [data-budget="Approaching budget"] {
-  border: 1px solid var(--color-amber);
+.trip-budget progress::-webkit-progress-bar { background: var(--color-soft); border-radius: inherit; }
+.trip-budget progress::-webkit-progress-value { background: var(--budget-fill); border-radius: inherit; }
+.trip-budget progress::-moz-progress-bar { background: var(--budget-fill); border-radius: inherit; }
+.trip-overview-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .5rem; margin-top: .7rem; }
+.trip-overview-metrics > div { padding: .55rem .7rem; border-radius: .6rem; background: var(--color-soft); color: var(--color-forest); }
+.trip-overview-metrics > div:first-child { background: var(--color-forest); color: var(--color-surface); }
+.trip-overview-metrics dt { font-size: .8rem; }
+.trip-overview-metrics dd { font-size: clamp(1rem, 2vw, 1.28rem); font-weight: 780; font-variant-numeric: tabular-nums; }
+.overview-finance-links { display: flex; flex-wrap: wrap; column-gap: .8rem; }
+.overview-finance-links a, .overview-recent summary, .trip-budget .trip-section-head a {
+  color: var(--color-deep-teal); text-decoration: underline; text-underline-offset: .18em;
+  font-size: .88rem; font-weight: 650; min-height: 44px; align-content: center;
+}
+.overview-recent summary { cursor: pointer; }
+@media (max-width: 560px) {
+  .trip-overview-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }

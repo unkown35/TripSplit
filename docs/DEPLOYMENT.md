@@ -2,11 +2,11 @@
 
 ## Current status
 
-**2026-12-08.** Approved production deployment `dpl_8Fxw6U26UVGS8mGrWPkk6fRi8Cru` serves application source `f23cfc2`. Vercel **Standard Protection** allows public access to the canonical domain. Signed-out probes confirmed HTTP 302 to Vercel sign-in on Preview and the generated production URL. [Production](https://tripsplit-sigma-henna.vercel.app) · [Protected Preview](https://tripsplit-2ffkjzu7w-trip-split3.vercel.app)
+**2026-12-08.** Owner-approved production deployment `dpl_AQ9qH7yEkGmCKDHfk7R3WyMcqf8b` serves Phase 09B source `61486dc`. Vercel **Standard Protection** allows public access to the canonical domain. Signed-out probes confirmed HTTP 302 to Vercel sign-in on Preview and the generated production URL. [Production](https://tripsplit-sigma-henna.vercel.app) · [Protected Preview](https://tripsplit-7xb3fwf96-trip-split3.vercel.app)
 
 Supabase project `yimhxgpxxtfrzjicujiq` uses `https://tripsplit-sigma-henna.vercel.app` as Site URL. Readback confirmed the exact canonical, Phase 09A Preview and both localhost callbacks. Production and Preview have identical public Supabase and Turnstile variables. After promotion, Supabase again rejected missing and invalid CAPTCHA tokens. Email confirmation remains required. [Test report](TEST_REPORT.md)
 
-The owner verified street-level maps, the Day 4 participation timeline, settlement and both private demo actions on protected Preview. The promoted application passed clean-browser landing and signed-out nested-route checks. Ordinary-trip public financial and two-browser Realtime acceptance are in progress.
+The owner verified street-level maps, Day 4 participation, settlement and both private demo actions on the Phase 09A Preview. Phase 09B passed clean-browser landing, guest-route, Turnstile loading and signed-out nested refresh checks after promotion. Public ordinary-trip expense-through-closure and two-browser delivery remain unverified.
 
 Vercel project `trip-split3/tripsplit` uses Hobby and Node.js 24. The assigned production hostname is `tripsplit-sigma-henna.vercel.app`. For automatic deployments, authorize the Vercel GitHub app in **Settings → Git → Connect Git Repository** with access limited to `unkown35/TripSplit`. CLI deployments work independently. [Public source repository](https://github.com/unkown35/TripSplit) · [Vercel for GitHub](https://vercel.com/docs/git/vercel-for-github)
 
@@ -63,6 +63,12 @@ Open the map and run one autocomplete search in the intended browser origin to v
 3. On canonical production, verify public access, a real guest session and nested refresh. Use two disposable guests and one ordinary trip to check invitation isolation, Realtime, and a ₹400.01 expense through save, reload, settlement and closure. Verify exact ledger and final-report values. Remove only the disposable test-owned fixtures after capturing evidence.
 4. If a critical failure appears on the canonical deployment, restore the previous production deployment with `vercel rollback dpl_MUbmERt1opQSgWvC6dEJ4Mnc2tUh --scope trip-split3` while it is the immediate predecessor. Verify the canonical URL and known-good build after rollback. The additive database migrations are shared by both builds. [Vercel rollback](https://vercel.com/docs/cli/rollback)
 5. Publish by fast-forward, verify the public GitHub head and confirm its application source matches the deployed build. Capture screenshots without personal data or invite links. Record the confirmed release status and optional integration limitations. [Submission materials](SUBMISSION.md)
+
+## Phase 09B candidate
+
+Vercel Preview `dpl_6XwqEXyoHNM9QwWoshCiv3ZjdCU3` verified the build at source `61486dc`. Signed-out requests to its landing, Auth and demo routes redirected to Vercel sign-in. The reviewed source was staged with Production variables before the canonical domain was assigned. If signed-in verification is needed on this Preview, add `tripsplit-7xb3fwf96-trip-split3.vercel.app` to the existing Turnstile widget and allow the exact `https://tripsplit-7xb3fwf96-trip-split3.vercel.app/auth` callback. [Protected Preview](https://tripsplit-7xb3fwf96-trip-split3.vercel.app)
+
+The ordinary public test verified real guest onboarding and invitation redemption. Hosted rollback coverage verifies the remaining database conditions. Public expense-through-closure and two-browser WebSocket delivery remain open. The immediate production rollback target is `dpl_8Fxw6U26UVGS8mGrWPkk6fRi8Cru`. [Test evidence](TEST_REPORT.md#2026-12-08--phase-09b-product-audit)
 
 ## Database changes
 

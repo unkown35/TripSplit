@@ -59,18 +59,18 @@ The section numbers refer to the [master product specification](PRODUCT_SPEC.md)
 
 ## Competitive enhancements and end-to-end gates
 
-Genuine guest identities, invitation return paths and refresh persistence were verified in Chrome and the hosted API. Hosted Turnstile accepted real guest challenges on protected Preview and Production. Supabase continued to reject missing and invalid tokens after the canonical production domain became public. External email delivery remains unverified without custom SMTP. Phase 08 demo onboarding still needs a real guest browser check on the consolidated release. [Auth and demo test evidence](TEST_REPORT.md)
+Genuine guest identities, invitation return paths and refresh persistence were verified in Chrome and hosted Supabase. Turnstile accepted real guest challenges on Preview and Production, and Supabase rejected missing or invalid tokens. Protected demo onboarding, resume and fresh-copy checks passed. External email delivery remains unverified without custom SMTP. [Auth and demo test evidence](TEST_REPORT.md)
 
 | Item | Acceptance check | Status |
 | --- | --- | --- |
-| Official Rajasthan scenario | Four authenticated hosted guests verified the original ₹12,600 ledger. The private evaluator version was verified in hosted rollback SQL. | Remotely verified. Consolidated demo browser check pending. |
+| Official Rajasthan scenario | Four authenticated hosted guests verified the original ₹12,600 ledger. An evaluator opened, resumed and forked the private copy on protected Preview. | Both modes verified in hosted checks. |
 | TripFlex and FairSplit | Explain eligibility, override and rounding. Skip a stop without rewriting historical shares. | Hosted override, rounding and history checks passed. Phase 07B attendance advice is locally verified with preserved ledger allocations. |
 | SettleIQ | Four exact transfers on the greedy counterexample, 220 exhaustive comparisons, exact at 16, heuristic above 16, and hosted Rajasthan reduction from seven obligations to three transfers. | Remotely verified (Rajasthan). Locally verified (algorithm and fallback). |
-| Realtime and recent activity | Private membership policy, commit notifications, precise refetches, stale draft protection, and reconnect recovery. Test report distinguishes local client and SQL coverage from hosted authorization. | Implemented in Phase 07A. Authenticated hosted collaboration remains unverified. |
+| Realtime and recent activity | Private membership policy, commit notifications, precise refetches, stale draft protection, and reconnect recovery. | Hosted authorization and broadcast emission verified. Genuine two-browser delivery is still unverified. |
 | TripFlex participation and budget | Trip-local Members timeline, versioned stop attendance, explicit FairSplit suggestions, and budget progress derived from the persisted ledger. | Locally verified. Hosted migration and attendance authorization verified. Browser acceptance with hosted data remains Phase 09 work. |
 | Geographic itinerary and location suggestions | Saved coordinates, schematic MapLibre legs, on-demand OpenStreetMap tiles, confirmed pins, optional Geoapify suggestions and Google Maps links. | Protected browser street-level map passed. Real tiles, origin-only referrer, attribution and responsive layout passed in Chrome with fixture data. Optional live Geoapify remains unconfigured. |
 | Evaluator demo | Signed-in private copies, idempotence, quotas, correct Rajasthan route and ledger, editable expenses and final reports | Protected browser onboarding, resume and fresh-copy checks passed. Hosted readback verified both private copies and the official ledger. Earlier hosted rollback testing verified a demo edit and closure. |
-| API recovery, browser reload, deployment and final security | Separate-browser refresh, protected hosting, release RLS and public nested routes | Current production and protected candidate routing verified. Consolidated public browser acceptance pending. |
+| API recovery, browser reload, deployment and final security | Separate-browser refresh, protected hosting, release RLS and public nested routes | Current production and protected candidate routing verified. Public ordinary financial acceptance remains open. |
 
 ## Phase 09 official problem statement audit
 
@@ -97,3 +97,7 @@ The implemented requirements in §§4.1–4.7 map to the evidence below. Earlier
 | Concurrent edits | Phase 04 hosted route conflicts and Phase 05 hosted expense races retained consistent writes. |
 | Insert a stop between stops | Phase 04 hosted Ajmer insertion preserved unaffected legs and appeared in the second browser. |
 | Change a travel mode | Phase 04 checked mode changes and all six modes in PostgreSQL. Browser checks verified modes in the saved shared route. |
+
+Phase 09B preserves the above evidence and the applied database migrations. The candidate improves §4.6 with earlier financial metrics, shorter navigation, a complete short-trip route preview and independent selection of crowded map stops. Chrome verified the main flows at 320, 390, 768 and 1366 px using the local PostgreSQL demo. The public run directly verified guest sign-in and invitation redemption. Exact amount, splits, closure and private broadcast emission passed in hosted rollback testing. Public expense persistence and authenticated browser delivery remain unverified. [Phase 09B evidence](TEST_REPORT.md#2026-12-08--phase-09b-product-audit)
+
+The plan defers the optional P2 additions, including nearby discovery, report downloads, payment completion tracking, category budgets, multiple participation intervals, AI itinerary suggestions, PWA installation and draft recovery. Geoapify autocomplete is implemented and requires configuration and live verification. [Product specification](PRODUCT_SPEC.md#5-p2--optional-enhancements)

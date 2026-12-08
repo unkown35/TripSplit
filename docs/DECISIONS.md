@@ -80,3 +80,10 @@ The five-page challenge brief confirms the nine mandatory edge cases and the Raj
 | --- | --- |
 | Use OpenStreetMap standard raster tiles for the key-free basemap | OpenFreeMap's public service requires an integrator aged 18 or older. The OpenStreetMap Foundation permits ordinary interactive use without a key. Load tiles on demand, keep visible attribution, respect browser caching, and send only the app origin in tile referrals. Keep Geoapify for optional tiles and place suggestions. [OpenFreeMap terms](https://openfreemap.org/tos/) · [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/) |
 | Confirm map pins before applying them to a form | A pin updates only the draft coordinates. The existing form submission and transactional RPC save the name and coordinates together. |
+
+## Phase 09B
+
+| Decision | Rationale |
+| --- | --- |
+| Put the ledger summary first | Total expenditure, personal share, net and budget remainder use the current ledger, member balance and existing budget calculation. The route preview shows up to six stops before shortening longer routes. |
+| Give crowded markers a named control | Selecting a nearby stop focuses its actual position and zooms enough to separate the markers. The stop list keeps co-located stops individually selectable. |

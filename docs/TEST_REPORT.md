@@ -1,5 +1,19 @@
 # Test report
 
+## 2026-12-08 · Phase 09B product audit
+
+| Check | Evidence |
+| --- | --- |
+| Public ordinary trip | **Partially passed.** Two real production guests and profiles, an ordinary trip, a redeemed invitation, two memberships and a private `member_joined` broadcast were recorded. The owner's manual run was partial. The stored route still contained Delhi and Udaipur. No named expense, allocation or report row was present. Browser route synchronization, the public expense-through-closure and two-browser Realtime delivery remain unverified. |
+| Hosted ordinary-trip server acceptance | **Passed in a rollback-only test.** Three fresh synthetic database identities exercised pre-join denial, one-use invitation redemption, route insertion, ₹400.01 saved by the member and correctly ordered minor-unit shares of 20,001 and 20,000. Separate member and admin reads reconciled to one transfer. Member closure and writes after admin closure returned the expected authorization failures. The unchanged final snapshot and four private broadcast rows were verified. The rollback left zero synthetic users or trips. |
+| Baseline and candidate layouts | Chrome rendered 13 screens across 320, 390, 768 and 1366 px before and after the refinement. The check used the actual frontend with isolated PostgreSQL demo data from the checked-in migrations. No page-level horizontal overflow was observed. At 390 px the overview financial heading moved from 937 px to 376 px. The candidate displays all five stops and four primary financial values, and uses a horizontally scrollable trip navigation. |
+| Map selection | Chrome received 18 real OpenStreetMap PNG tile responses on the itinerary map with visible attribution. In a separate isolated interaction check, the Ajmer–Pushkar marker separation increased from 6.7 px to 55.9 px on selection. Both named buttons selected the marker and timeline row. Fit restored the full route. Recorded stop coordinates were unchanged. |
+| FairSplit, participation and SettleIQ | The candidate displays the payer’s own share, the recorded Day 4 participation start, and a clearer payer-to-recipient transfer list with a copy action. At 320 px the actual expense form previewed ₹200.00 and ₹200.01 on a ₹400.01 draft. Mobile navigation showed the active deep route and maintained 44 px targets. The official regression retains ₹12,600, the four expected nets, and three transfers totaling ₹4,900. |
+| Automated regression | 135 tests in 20 files passed. A new overview regression asserts authoritative values and all five route stops. Lint, strict types and hosting build passed. Vite reported the entry chunk at 94.93 kB gzipped and the on-demand MapLibre canvas at 302.73 kB gzipped. |
+| Audit follow-through | The biggest first-screen problem was redundant workspace navigation and a route card ahead of financial information. The release addresses both. Full expense form, chart and timeline redesigns were deferred. |
+| Approved promotion | Source `61486dc` was staged and promoted to the canonical URL as deployment `dpl_AQ9qH7yEkGmCKDHfk7R3WyMcqf8b`. Preview and the generated URL still required Vercel sign-in. Clean Chrome verified public landing, image and demo entry, nested refresh and guest signup gating. Turnstile returned 200 for its script and challenge document. Supabase rejected missing and invalid tokens with HTTP 400 / `captcha_failed`. [Production](https://tripsplit-sigma-henna.vercel.app) |
+| Cleanup | The two public QA guests and their one disposable ordinary trip were removed after scoped readback. The cleanup verified zero remaining accounts, profiles, trip rows or trip children. The earlier evaluator copies were outside the cleanup scope. |
+
 ## 2026-12-08 · Phase 09A geographic maps
 
 | Check | Evidence and status |

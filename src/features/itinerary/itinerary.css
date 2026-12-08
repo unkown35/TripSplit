@@ -100,10 +100,18 @@
   font-weight: 700;
   cursor: pointer;
 }
-.route-map-marker[aria-pressed="true"] { background: var(--color-deep-teal); outline: 2px solid var(--color-forest); }
+.route-map-marker[aria-pressed="true"] { background: var(--color-deep-teal); outline: 2px solid var(--color-forest); z-index: 1; }
 .itinerary-stop[data-selected="true"] { outline: 2px solid var(--color-deep-teal); }
 .route-map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-block: .5rem; }
 .route-map-legend { display: flex; flex-wrap: wrap; gap: .45rem .75rem; }
 .route-map-legend li { display: flex; align-items: center; gap: .4rem; }
 .route-map-legend span { width: 1.35rem; border-top: 3px dashed; }
+.route-map-stop-index { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .55rem; }
+.route-map-stop-index button {
+  display: flex; align-items: center; gap: .35rem; min-height: 44px; padding: .25rem .55rem;
+  border: 1px solid var(--color-line); border-radius: .55rem; background: var(--color-surface);
+  color: var(--color-forest); font-size: .85rem; font-weight: 650; cursor: pointer;
+}
+.route-map-stop-index button[aria-pressed="true"] { border-color: var(--color-deep-teal); background: var(--color-soft); }
+.route-map-stop-index span { color: var(--color-deep-teal); }
 .route-map-panel a, .route-map-controls a, .itinerary-leg a { color: var(--color-deep-teal); text-decoration: underline; }

@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
 import { expect, it, vi } from 'vitest'
 import { CreateTripPage, JoinTripPage } from './TripPages'
-import { TripSettingsPage } from './TripWorkspace'
+import { TripOverviewPage, TripSettingsPage } from './TripWorkspace'
 import DemoPage from './DemoPage'
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }))
@@ -73,4 +73,30 @@ it('opens the persistent evaluator copy only after an explicit request', async (
   fireEvent.click(screen.getByRole('button',{name:'Open my demo'}))
   expect(await screen.findByRole('heading',{name:'Demo workspace'})).toBeTruthy()
   expect(rpc).toHaveBeenCalledWith('open_evaluator_demo',{p_fresh:false,p_request:expect.any(String)})
+})
+
+it('puts the authoritative ledger before the full five-stop route and keeps the remainder visible', async () => {
+  rpc.mockImplementation(async (name: string) => ({ error: null, data: name === 'read_trip_ledger' ? {
+    total_minor: '1260000', expenses: [], balances: [
+      { member_id: 'aman', paid_minor: '900000', share_minor: '410000', net_minor: '490000' },
+    ],
+  } : [] }))
+  const places = ['Delhi', 'Jaipur', 'Ajmer', 'Pushkar', 'Udaipur']
+  const stops = places.map((place_name, position) => ({ id: String(position), place_name, position, arrival_at: null }))
+  const legs = stops.slice(1).map((stop, index) => ({ from_stop_id: stops[index]!.id, to_stop_id: stop.id, mode: 'train' }))
+  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><Routes>
+    <Route element={<Outlet context={{
+      trip: { id: 'trip', currency: 'INR', budget_minor: 1500000, status: 'open' }, stops, legs, members: [],
+      viewerId: 'aman', now: Date.now(), canEditRoute: false,
+    }} />}><Route index element={<TripOverviewPage />} /></Route>
+  </Routes></MemoryRouter></QueryClientProvider>)
+  expect(await screen.findByText('₹12,600.00')).toBeTruthy()
+  expect(screen.getByText('₹4,100.00')).toBeTruthy()
+  expect(screen.getByText('₹4,900.00')).toBeTruthy()
+  expect(screen.getByText('₹2,400.00')).toBeTruthy()
+  const preview = screen.getByRole('list', { name: 'Route preview' })
+  expect(within(preview).getAllByRole('listitem').map(item => item.querySelector('strong')?.textContent)).toEqual(places)
+  expect(screen.getByRole('heading', { name: 'Trip finances' }).compareDocumentPosition(preview)
+    & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  rpc.mockReset()
 })

@@ -3,16 +3,16 @@ import { Link } from 'react-router'
 export function DemoGuide({ tripId }: { tripId: string }) {
   const route = '/trips/'+tripId
   return <details className="trip-panel demo-guide" open>
-    <summary>Try the Rajasthan demo</summary>
-    <p>You manage this private copy as Aman. Riya, Karan and Neha are example travellers. Edits and closure are saved for this copy.</p>
-    <ol>
-      <li><Link to={route+'/itinerary'}>Itinerary</Link> · Find Ajmer, added between Jaipur and Pushkar, and review stop attendance.</li>
-      <li><Link to={route+'/members'}>Members</Link> · See Neha start on Day 4 and open the participation timeline.</li>
-      <li><Link to={route+'/expenses'}>Expenses</Link> · Neha joins after the hotel and dinner, so those costs stay with the first three travellers. Open the hotel to see the fixed commitment, then try equal or exact shares and stop-linked suggestions.</li>
-      <li><Link to={route+'/analytics'}>Analytics</Link> and <Link to={route+'/settlement'}>Settlement</Link> · See spending by category, the balances and the transfers. The Overview compares spending with the example budget.</li>
-      <li><Link to={route+'/settings'}>Trip settings</Link> · Close the finances when you’re ready to save a final report.</li>
-    </ol>
-    <p>To try collaboration with another person, create your own trip and invite them from Trip settings.</p>
-    <Link to="/trips/demo">Open demo options</Link>
+    <summary>Explore this private demo</summary>
+    <p>You’re Aman. Changes are saved in this copy alongside three example travellers.</p>
+    <ul>
+      <li><Link to={route+'/itinerary'}>Find Ajmer on the map</Link></li>
+      <li><Link to={route+'/members'}>See Neha join on Day 4</Link></li>
+      <li><Link to={route+'/expenses'}>Inspect the hotel and dinner split</Link></li>
+      <li><Link to={route+'/analytics'}>Explore spending</Link></li>
+      <li><Link to={route+'/settlement'}>Review proposed transfers</Link></li>
+      <li><Link to={route+'/settings'}>Finalize this copy</Link></li>
+      <li><Link to="/trips/demo">Resume or start a fresh copy</Link></li>
+    </ul>
   </details>
 }

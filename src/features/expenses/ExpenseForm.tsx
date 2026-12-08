@@ -196,6 +196,7 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
                 : pick ? (fixed && status===eligible ? 'Included as a fixed-cost commitment' : status)
                   : status===eligible ? 'Eligible · Not selected' : status}
               </p>
+              {pick && person.id === payer && <p className="trip-muted">The payer already covers their own share.</p>}
               {stopPreferences && status === eligible && <p className="trip-muted">
                 {stopPreferences.get(person.id) === 'attending' ? 'Attending this stop · Recommended'
                   : stopPreferences.get(person.id) === 'skipping' ? 'Skipping this stop · Review before including'

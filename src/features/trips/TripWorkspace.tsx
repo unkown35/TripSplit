@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ArrowRight, MapPinned, RefreshCw, Route as RouteIcon, UsersRound } from 'lucide-react'
+import { ArrowRight, Bike, Bus, Car, CircleCheck, Footprints, Plane, ReceiptText, RefreshCw, Route as RouteIcon, Settings, TrainFront, UsersRound } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useParams } from 'react-router'
 import { ActionLink } from '../../components/ui/ActionLink'
@@ -48,6 +48,8 @@ const syncLabels = {
 }
 
 function TripContent({ tripId, id, guest }: { tripId: string; id: string; guest: boolean }) {
+  const navigation = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
   const now = useTripClock()
   const read = useCallback(() => loadTrip(tripId), [tripId])
   const { response, refresh: retryTrip, staleError } = useTripQuery(tripId, 'workspace', read)
@@ -56,6 +58,16 @@ function TripContent({ tripId, id, guest }: { tripId: string; id: string; guest:
   const viewer = response?.status === 'ready' ? response.data.members.find(person => person.user_id === id) : undefined
   const live = useLiveTrip(response?.status === 'ready' ? response.data.trip.id : tripId, viewer?.id)
   const attendance = useAttendance(tripId, !!viewer)
+  useEffect(() => {
+    const nav = navigation.current
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return
+    const container = nav.getBoundingClientRect()
+    const item = active.getBoundingClientRect()
+    if (item.left < container.left || item.right > container.right) {
+      nav.scrollLeft += item.left - container.left - (container.width - item.width) / 2
+    }
+  }, [pathname, response?.status])
   if (!response) return <div className="container-page trip-page"><Notice text="Loading this trip…" /></div>
   if (response.status === 'error') return <div className="container-page trip-page">
     <h1>Trip unavailable</h1><Notice text={response.message} retry={retryTrip} />
@@ -69,14 +81,13 @@ function TripContent({ tripId, id, guest }: { tripId: string; id: string; guest:
   const { origin, destination } = endpoints(stops)
   const base = `/trips/${trip.id}`
   return (
-    <div className="container-page trip-page">
+    <div className="container-page trip-page trip-workspace">
       <header className="trip-page-header">
         <div>
-          <ActionLink to="/trips" variant="secondary">My trips</ActionLink>
           <h1>{trip.name}</h1>
           <p>{origin ?? 'Origin pending'} <span aria-hidden="true">→</span> {destination ?? 'Destination pending'} · {trip.start_date} to {trip.end_date}</p>
         </div>
-        <div className="trip-actions">
+        <div className="trip-actions trip-header-actions">
           {guest && <ActionLink to="/account" variant="secondary">Guest account</ActionLink>}
           <button type="button" className="action-link action-link--secondary" onClick={() => {
             refresh()
@@ -93,7 +104,7 @@ function TripContent({ tripId, id, guest }: { tripId: string; id: string; guest:
       </div>
       {live.notice && <p className="trip-muted" role="status">{live.notice}</p>}
       <div className="trip-shell">
-        <nav aria-label="Trip navigation" className="trip-nav">
+        <nav ref={navigation} aria-label="Trip navigation" className="trip-nav">
           <NavLink end to={base}>Overview</NavLink>
           {tripScreens.map(screen => (
             <NavLink key={screen.path} to={`${base}/${screen.path}`}>
@@ -113,23 +124,33 @@ function TripContent({ tripId, id, guest }: { tripId: string; id: string; guest:
   )
 }
 
+const transportIcons = { car_cab: Car, bus: Bus, train: TrainFront, flight: Plane, bike_two_wheeler: Bike, walking: Footprints }
+
 function RoutePreview({ stops, legs }: Pick<TripView, 'stops' | 'legs'>) {
   const byOrigin = new Map(legs.map(leg => [leg.from_stop_id, leg]))
   if (!stops.length) return <p>No itinerary stops have been added.</p>
-  const preview = stops.length <= 4 ? stops : [...stops.slice(0, 2), stops.at(-1)!]
-  return <ol className="trip-route">
-    {preview.map((stop, index) => {
+  const hidden = stops.length > 6 ? stops.length - 5 : 0
+  const preview = hidden ? [...stops.slice(0, 4), null, stops.at(-1)!] : stops
+  return <ol className="trip-route" aria-label="Route preview">
+    {preview.map(stop => {
+      if (!stop) return <li key="remaining" className="trip-route-gap">{hidden} more stops</li>
       const leg = byOrigin.get(stop.id)
+      const Transport = leg && transportIcons[leg.mode]
+      const number = stops.indexOf(stop) + 1
       return <li key={stop.id}>
-        <div><MapPinned size={18} aria-hidden="true" /><strong>{stop.place_name}</strong></div>
-        {leg && <p>{modes[leg.mode]}</p>}
-        {stops.length > 4 && index === 1 && <p>{stops.length - preview.length} more stops</p>}
+        <div><span className="trip-route-number">{number}</span><strong>{stop.place_name}</strong></div>
+        {leg && Transport && <p><Transport size={15} aria-hidden="true" />{modes[leg.mode]}</p>}
       </li>
     })}
   </ol>
 }
 
 type Activity = { id: string; action: keyof typeof activityLabels; created_at: string }
+const activityIcons = {
+  trip_created: RouteIcon, settings_changed: Settings, member_joined: UsersRound,
+  participation_changed: UsersRound, stop_attendance_changed: UsersRound, route_saved: RouteIcon,
+  expense_created: ReceiptText, expense_updated: ReceiptText, expense_voided: ReceiptText, trip_closed: CircleCheck,
+}
 
 function RecentActivity({ trip }: { trip: TripView['trip'] }) {
   const read = useCallback(async () => {
@@ -141,9 +162,12 @@ function RecentActivity({ trip }: { trip: TripView['trip'] }) {
   return <section className="trip-panel">
     <h2>Recent activity</h2>
     {response.status === 'error' ? <Notice text={response.message} retry={refresh} /> :
-      <ul className="trip-people">{response.data.map(event =>
-        <li key={event.id}>{activityLabels[event.action]} · {time(event.created_at, trip.timezone)}</li>,
-      )}</ul>}
+      <ul className="trip-activity">{response.data.map(event => {
+        const Icon = activityIcons[event.action] ?? CircleCheck
+        return <li key={event.id}><Icon size={17} aria-hidden="true" />
+          <span>{activityLabels[event.action] ?? 'Trip updated'}</span>
+          <time dateTime={event.created_at}>{time(event.created_at, trip.timezone)}</time></li>
+      })}</ul>}
   </section>
 }
 
@@ -154,6 +178,7 @@ export function TripOverviewPage() {
   const upcoming = stops.filter(stop => stop.arrival_at && Date.parse(stop.arrival_at) >= now).slice(0, 3)
   return (
     <>
+      <LedgerOverview travellerCount={members.length} />
       <section className="trip-panel">
         <div className="trip-section-head">
           <h2><RouteIcon size={21} aria-hidden="true" /> Itinerary preview</h2>
@@ -165,16 +190,7 @@ export function TripOverviewPage() {
           <li key={stop.id}>{stop.place_name} · {time(stop.arrival_at!, trip.timezone)}</li>,
         )}</ul></div>}
       </section>
-      <LedgerOverview />
-      <section className="trip-panel">
-        <div className="trip-section-head">
-          <h2>{trip.status==='closed'?'Final finances':'Financial summary'}</h2>
-          <div className="trip-actions">
-            <ActionLink to={`/trips/${trip.id}/analytics`} variant="secondary">{trip.status==='closed'?'View final report':'View analytics'}</ActionLink>
-            <ActionLink to={`/trips/${trip.id}/settlement`} variant="secondary">View settlement</ActionLink>
-          </div>
-        </div>
-      </section>
+      {trip.is_demo && <DemoGuide tripId={trip.id} />}
       <section className="trip-panel">
         <div className="trip-section-head">
           <h2><UsersRound size={21} aria-hidden="true" /> Travellers</h2>
@@ -185,7 +201,6 @@ export function TripOverviewPage() {
         <ul className="trip-people">{members.slice(0, 8).map(member => <li key={member.id}>{member.displayName}</li>)}</ul>
         {canManage && !trip.is_demo && <ActionLink to={`/trips/${trip.id}/settings#invitations`}>Manage invitations</ActionLink>}
       </section>
-      {trip.is_demo && <DemoGuide tripId={trip.id} />}
       <RecentActivity trip={trip} />
     </>
   )

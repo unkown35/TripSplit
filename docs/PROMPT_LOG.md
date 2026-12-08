@@ -16,6 +16,7 @@
 | 2026-12-08 | Phase 08. Build an isolated editable Rajasthan demo, refine evaluator onboarding and prepare the consolidated release. | Codex implemented a bounded private demo using the existing financial RPCs, trip-local example names, landing actions and the demo guide. Verified the approved migration and responsive screens. |
 | 2026-12-08 | Phase 09. Verify the consolidated release, ordinary-trip financial persistence, private Realtime, mandatory compliance and hackathon materials. | Codex ran the final automated checks, verified hosted protection, tested CAPTCHA rejection, captured desktop and mobile landing screenshots and drafted the submission materials. [Release test evidence](TEST_REPORT.md#2026-12-08--phase-09-release-acceptance) |
 | 2026-12-08 | Phase 09A. Verify key-free interactive maps, add confirmed pin placement, check Rajasthan chronology and continue consolidated release acceptance. | Codex checked provider conditions, added OpenStreetMap tiles in MapLibre, verified live imagery and Day 4, and retained the existing route mutations. [Map evidence](TEST_REPORT.md#2026-12-08--phase-09a-geographic-maps) |
+| 2026-12-08 | Phase 09B. Audit the live release and local evaluator flow, complete public financial acceptance, and refine the core workspace. | Codex audited 13 browser screens at four widths, improved the trip overview, map selection, demo guide and settlement, and prepared screenshot and test evidence. [Product audit](TEST_REPORT.md#2026-12-08--phase-09b-product-audit) |
 
 ## Hero image prompt
 

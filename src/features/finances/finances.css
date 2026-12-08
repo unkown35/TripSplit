@@ -29,7 +29,10 @@
   .finance-key { display: flex; flex-wrap: wrap; gap: .3rem .65rem; font-size: .84rem; color: var(--color-muted); }
   .finance-comparison { color: var(--color-deep-teal); background: var(--color-soft); border-radius: .55rem; padding: .55rem .7rem; margin-block: .65rem; }
   .finance-transfers { margin-block: .45rem; }
-  .finance-transfers li > span { flex: 1 1 12rem; }
+  .finance-transfers li { align-items: center; }
+  .finance-transfer-direction { flex: 1 1 9rem; display: flex; align-items: center; gap: .5rem; min-width: 0; }
+  .finance-transfer-direction > svg { flex: none; color: var(--color-deep-teal); }
+  .finance-transfer-amount { color: var(--color-forest); font-variant-numeric: tabular-nums; }
   .finance-data summary { cursor: pointer; padding-block: .55rem; min-height: 44px; text-decoration: underline; text-underline-offset: .18em; }
   .finance-member-table { width: 100%; text-align: start; border-collapse: collapse; }
   .finance-member-table tr { border-bottom: 1px solid var(--color-line); }
