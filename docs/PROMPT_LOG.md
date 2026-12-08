@@ -18,6 +18,7 @@
 | 2026-12-08 | Phase 09A. Verify key-free interactive maps, add confirmed pin placement, check Rajasthan chronology and continue consolidated release acceptance. | Codex checked provider conditions, added OpenStreetMap tiles in MapLibre, verified live imagery and Day 4, and retained the existing route mutations. [Map evidence](TEST_REPORT.md#2026-12-08--phase-09a-geographic-maps) |
 | 2026-12-08 | Phase 09B. Audit the live release and local evaluator flow, complete public financial acceptance, and refine the core workspace. | Codex audited 13 browser screens at four widths, improved the trip overview, map selection, demo guide and settlement, and prepared screenshot and test evidence. [Product audit](TEST_REPORT.md#2026-12-08--phase-09b-product-audit) |
 | 2026-12-08 | Phase 09C. Verify submission eligibility and audit code quality, security, efficiency, tests, accessibility and problem statement alignment. | Codex measured the public repository, audited real browser layouts with axe-core, corrected chart roles and map controls, moved authentication out of the initial landing bundle, and prepared the submission checklist and LinkedIn draft. |
+| 2026-12-08 | Phase 09D. Add native printing for the closed-trip report and freeze the submission. | Codex added a print layout using the existing final report and settlement display, and updated the submission checklist to the three links confirmed by the organizer. |
 
 ## Hero image prompt
 

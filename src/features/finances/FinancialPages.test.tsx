@@ -37,6 +37,32 @@ it('renders valid empty analytics and zero category percentages', async()=>{
   expect(screen.getByText('No spending in this date range.')).toBeTruthy()
   expect(within(screen.getByRole('list',{name:'Category totals'})).getAllByRole('listitem')).toHaveLength(6)
   expect(document.querySelector('.finance-chart')).toBeNull()
+  expect(screen.queryByRole('button',{name:'Print / Save as PDF'})).toBeNull()
+})
+
+it('prints only from the final report and includes spending outside the chart window',async()=>{
+  const print=vi.spyOn(window,'print').mockImplementation(()=>{})
+  rpc.mockResolvedValue({data:{
+    ...base,report_final:true,closed_at:'2026-12-14T05:30:00Z',closed_by_member_id:'a',
+    expense_count:'2',total_minor:'40001',baseline_transfers:1,
+    days:[{day:'2026-10-02',amount_minor:'10000'},{day:'2026-12-12',amount_minor:'30001'}],
+    members:[
+      {id:'a',name:'Aman',status:'Active',role:'admin',paid_minor:'40001',share_minor:'20000',net_minor:'20001'},
+      {id:'r',name:'Riya',status:'Active',role:'member',paid_minor:'0',share_minor:'20001',net_minor:'-20001'},
+    ],
+  } satisfies FinancialReport,error:null})
+  try {
+    page(<AnalyticsPage />)
+    fireEvent.click(await screen.findByRole('button',{name:'Print / Save as PDF'}))
+    expect(print).toHaveBeenCalledOnce()
+    const daily=document.querySelector('.finance-print-only')!
+    expect(daily.textContent).toContain('2 Oct 2026₹100.00')
+    expect(daily.textContent).toContain('12 Dec 2026₹300.01')
+    expect(screen.getByRole('table',{name:'Individual financial positions'}).textContent).toContain('₹400.01')
+    expect(screen.getByRole('button',{name:'Copy: Riya pays Aman ₹200.01'})).toBeTruthy()
+  } finally {
+    print.mockRestore()
+  }
 })
 
 it('presents saved final metadata and an exact settlement with a sourced baseline',()=>{

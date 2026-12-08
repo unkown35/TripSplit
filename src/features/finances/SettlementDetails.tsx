@@ -42,7 +42,7 @@ export function SettlementDetails({report}: {report:FinancialReport}) {
   return <section className="trip-panel finance-settlement">
     <div className="trip-section-head">
       <div><h2>Settlement plan</h2><p className="trip-muted">Review these proposed transfers before paying outside TripSplit.</p></div>
-      <button type="button" className="action-link action-link--primary" onClick={()=>void copy(instructions)}>
+      <button type="button" className="action-link action-link--primary finance-no-print" onClick={()=>void copy(instructions)}>
         <Copy size={16} aria-hidden="true" /> Copy settlement summary
       </button>
     </div>
@@ -60,22 +60,24 @@ export function SettlementDetails({report}: {report:FinancialReport}) {
           <span className="sr-only"> pays </span><ArrowRight size={18} aria-hidden="true" />
           <strong>{names.get(item.to)}</strong></span>
         <strong className="finance-transfer-amount">{money(item.amount)}</strong>
-        <button type="button" className="action-link action-link--secondary" aria-label={`Copy: ${instruction(item)}`}
+        <button type="button" className="action-link action-link--secondary finance-no-print" aria-label={`Copy: ${instruction(item)}`}
           onClick={()=>void copy(instruction(item))}><Copy size={15} aria-hidden="true" /> Copy</button>
       </li>)}</ol>
-      <h3>Your payment instructions</h3>
-      {yours.length ? <ul className="finance-lines">{yours.map(item=><li key={item.from+'/'+item.to}>{item.from===viewerId
-        ? `Pay ${names.get(item.to)} ${money(item.amount)}` : `Receive ${money(item.amount)} from ${names.get(item.from)}`}</li>)}</ul>
-        : <p className="trip-muted">You have no outgoing or incoming transfers.</p>}
+      <div className="finance-no-print">
+        <h3>Your payment instructions</h3>
+        {yours.length ? <ul className="finance-lines">{yours.map(item=><li key={item.from+'/'+item.to}>{item.from===viewerId
+          ? `Pay ${names.get(item.to)} ${money(item.amount)}` : `Receive ${money(item.amount)} from ${names.get(item.from)}`}</li>)}</ul>
+          : <p className="trip-muted">You have no outgoing or incoming transfers.</p>}
+      </div>
     </>}
-    <details className="finance-data">
+    <details className="finance-data finance-no-print">
       <summary>How SettleIQ simplifies transfers</summary>
       <p className="trip-muted">{plan.method==='exact'
         ? 'SettleIQ finds the fewest transfers for up to 16 travellers with nonzero balances.'
         : 'With more than 16 nonzero balances, SettleIQ uses deterministic matching. A shorter plan may exist.'}</p>
       <p className="trip-muted">The starting count combines repeat debts between the same two people in the same direction. Simplification preserves what each person pays or receives overall.</p>
     </details>
-    <p role="status">{copyStatus}</p>
-    {manualCopy && <label className="trip-field">Settlement instructions<textarea rows={5} readOnly value={manualCopy} /></label>}
+    <p className="finance-no-print" role="status">{copyStatus}</p>
+    {manualCopy && <label className="trip-field finance-no-print">Settlement instructions<textarea rows={5} readOnly value={manualCopy} /></label>}
   </section>
 }

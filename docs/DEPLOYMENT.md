@@ -2,7 +2,7 @@
 
 ## Current status
 
-**2026-12-08.** Owner-approved production deployment `dpl_HVdkZ2EW1LtYzGStwuDHjWNFLAot` serves Phase 09C source `6c313d4`. Vercel **Standard Protection** allows public access to the canonical domain. Signed-out probes confirmed HTTP 302 to Vercel sign-in on Preview and the generated production URL. [Production](https://tripsplit-sigma-henna.vercel.app) · [Protected Preview](https://tripsplit-g4s6dza0l-trip-split3.vercel.app)
+**2026-12-08.** Owner-approved production deployment `dpl_4PVKUNpFG5s4iN39SRRWkCzJbiLj` serves Phase 09D source `3be8587`. Vercel **Standard Protection** allows public access to the canonical domain. Signed-out probes confirmed HTTP 302 to Vercel sign-in on Preview and the generated production URL. The immediate rollback target is Phase 09C deployment `dpl_HVdkZ2EW1LtYzGStwuDHjWNFLAot`. [Production](https://tripsplit-sigma-henna.vercel.app) · [Protected Preview](https://tripsplit-p4a4pevax-trip-split3.vercel.app)
 
 Supabase project `yimhxgpxxtfrzjicujiq` uses `https://tripsplit-sigma-henna.vercel.app` as Site URL. Readback confirmed the exact canonical, Phase 09A Preview and both localhost callbacks. Production and Preview have identical public Supabase and Turnstile variables. After promotion, Supabase again rejected missing and invalid CAPTCHA tokens. Email confirmation remains required. [Test report](TEST_REPORT.md)
 
@@ -74,7 +74,7 @@ The ordinary public test verified real guest onboarding and invitation redemptio
 
 Source `6c313d4` passed its protected Preview build at deployment `dpl_94ro5ko9ebHAwahZrJ7QhpWaDNwG`. After owner approval, the CLI staged the same source with Production variables and promoted it. The immediate rollback target is Phase 09B deployment `dpl_AQ9qH7yEkGmCKDHfk7R3WyMcqf8b`. [Protected Preview](https://tripsplit-g4s6dza0l-trip-split3.vercel.app)
 
-Publish the reviewed application tree by fast-forward and verify the remote heads, repository metadata and a fresh clone. The Hack2Skill form and LinkedIn post are owner steps. [Submission checklist](SUBMISSION.md)
+Publish the reviewed application tree by fast-forward and verify the remote heads, repository metadata and a fresh clone. The owner submits the public repository URL, deployed project URL and LinkedIn profile URL through Hack2Skill. [Submission checklist](SUBMISSION.md)
 
 ## Database changes
 

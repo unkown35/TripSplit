@@ -54,7 +54,7 @@ function DailySpending({report}:{report:FinancialReport}) {
   const when=(day:string):keyof typeof periodColors=>day<report.start_date?'Pre-trip':day>report.end_date?'Post-trip':'Travel dates'
   const data=rows.map(row=>({...row,label:row.day.slice(5),period:when(row.day),value:Number(row.amount_minor)}))
   const past=dated.find(row=>row.day>last)
-  return <section className="trip-panel">
+  return <section className="trip-panel finance-no-print">
     <div className="trip-section-head"><div><h2>Daily spending</h2><p className="trip-muted">{report.timezone}</p></div>
       <label className="trip-field">From date<input type="date" min={min} max={max} value={first} onChange={event=>{
         if (event.target.value) setStart(event.target.value)
@@ -165,9 +165,13 @@ export default function AnalyticsPage() {
   if (!report) return <ReportPending message="Analytics will be available after the database update." retry={refresh} />
   if (trip.status === 'closed' && !report.report_final) return <ReportPending retry={refresh} />
   const viewer=report.members.find(person=>person.id===viewerId)
-  return <>
+  return <div className="finance-report" data-final={report.report_final || undefined}>
     <ReportHeader report={report} title={report.report_final?'Final financial report':'Financial analytics'}>
-      <SettlementLink report={report} />
+      <div className="trip-actions finance-no-print">
+        <SettlementLink report={report} />
+        {report.report_final && <button type="button" className="action-link action-link--primary"
+          onClick={() => window.print()}>Print / Save as PDF</button>}
+      </div>
     </ReportHeader>
     <section className="trip-panel" aria-label="Trip spending summary">
       <dl className="finance-metrics">
@@ -175,13 +179,23 @@ export default function AnalyticsPage() {
         <div><dt>Recorded expenses</dt><dd>{report.expense_count}</dd></div>
         <div><dt>Fixed costs</dt><dd>{formatMinor(report.fixed_minor,report.currency)}</dd></div>
       </dl>
-      {viewer && <div className="finance-personal"><h3>Your balance</h3>
+      {viewer && <div className="finance-personal finance-no-print"><h3>Your balance</h3>
         <BalanceDetails currency={report.currency} balance={{...viewer,member_id:viewer.id}} /></div>}
       {report.expense_count==='0' && <p className="trip-muted">There are no expenses in this ledger yet.</p>}
     </section>
     <div className="finance-grid"><Categories report={report} /><DailySpending report={report} /></div>
+    {report.report_final && <section className="trip-panel finance-print-only">
+      <h2>Daily spending</h2>
+      <p>{report.timezone} · Days with recorded expenses</p>
+      {report.days.length ? <table className="finance-member-table" aria-label="Daily spending totals">
+        <thead><tr><th scope="col">Date</th><th scope="col">Amount</th></tr></thead>
+        <tbody>{report.days.map(({day,amount_minor}) => <tr key={day}>
+          <th scope="row">{displayDate(day)}</th><td>{formatMinor(amount_minor,report.currency)}</td>
+        </tr>)}</tbody>
+      </table> : <p>No daily spending recorded.</p>}
+    </section>}
     <People report={report} />
     <Locations report={report} />
     {report.report_final && <SettlementDetails report={report} />}
-  </>
+  </div>
 }

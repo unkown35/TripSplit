@@ -100,7 +100,7 @@ The implemented requirements in §§4.1–4.7 map to the evidence below. Earlier
 
 Phase 09B preserves the above evidence and the applied database migrations. The candidate improves §4.6 with earlier financial metrics, shorter navigation, a complete short-trip route preview and independent selection of crowded map stops. Chrome verified the main flows at 320, 390, 768 and 1366 px using the local PostgreSQL demo. The public run directly verified guest sign-in and invitation redemption. Exact amount, splits, closure and private broadcast emission passed in hosted rollback testing. Public expense persistence and authenticated browser delivery remain unverified. [Phase 09B evidence](TEST_REPORT.md#2026-12-08--phase-09b-product-audit)
 
-The plan defers the optional P2 additions, including nearby discovery, report downloads, payment completion tracking, category budgets, multiple participation intervals, AI itinerary suggestions, PWA installation and draft recovery. Geoapify autocomplete is implemented and requires configuration and live verification. [Product specification](PRODUCT_SPEC.md#5-p2--optional-enhancements)
+Phase 09D implements the optional report export through the browser’s Print / Save as PDF action on the immutable final report. Other P2 additions remain deferred, including nearby discovery, payment completion tracking, category budgets, multiple participation intervals, AI itinerary suggestions, PWA installation and draft recovery. Geoapify autocomplete is implemented and requires configuration and live verification. [Product specification](PRODUCT_SPEC.md#5-p2--optional-enhancements)
 
 ## Phase 09C first-submission audit
 

@@ -6,16 +6,6 @@ Group travel plans change halfway through. When someone joins after the hotel an
 
 [Public application](https://tripsplit-sigma-henna.vercel.app) · [GitHub](https://github.com/unkown35/TripSplit) · [Release verification](TEST_REPORT.md)
 
-## LinkedIn draft
-
-> I built **TripSplit** for the Hack2Skill hackathon challenge from GDG IIT Patna. Group travel plans change midway through a trip. TripSplit keeps the itinerary, who participated, and who owes what in one shared workspace.
->
-> TripFlex maps multi-stop journeys and their transport legs. FairSplit uses trip-local participation dates and fixed commitments to explain each expense share. SettleIQ simplifies the balances into proposed transfers. In the private Rajasthan demo, a ₹12,600 trip goes from seven original obligations to three transfers, with Neha excluded from expenses that predate her arrival.
->
-> I built it with React, TypeScript, Supabase/PostgreSQL, MapLibre and OpenStreetMap, and deployed it on Vercel. Codex assisted with implementation, tests and documentation. Explore the editable demo or inspect the source.
->
-> [Live app](https://tripsplit-sigma-henna.vercel.app) · [Source](https://github.com/unkown35/TripSplit)
-
 ## Evaluation evidence
 
 | Criterion | Evidence |
@@ -29,10 +19,13 @@ Group travel plans change halfway through. When someone joins after the hotel an
 
 ## First submission
 
-1. Confirm the event form accepts the verified Vercel URL in the field labeled **Cloud Run URL**. The TripSplit problem statement permits Vercel. If the field rejects it, ask the organizer before using an attempt.
-2. Review the LinkedIn draft and publish it yourself if you meet the account requirements. Use the public post permalink and check that it opens for a signed-out visitor. If LinkedIn eligibility prevents publishing, ask the organizer for an approved alternative. [LinkedIn service eligibility](https://www.linkedin.com/legal/user-agreement)
-3. Paste the public GitHub root URL, the production URL and your public post permalink. The event-specific portal shows a maximum of two attempts. The applicable scoring rule for multiple attempts still needs organizer confirmation.
-4. Review the links and submit only when you choose to use the first attempt. The reported deadline is December 8, 2026 at 6 PM IST.
+The latest GDG IIT Patna email, as relayed by the project owner, confirms three links for Hack2Skill.
+
+1. **GitHub repository** — [github.com/unkown35/TripSplit](https://github.com/unkown35/TripSplit)
+2. **Deployed project** — [tripsplit-sigma-henna.vercel.app](https://tripsplit-sigma-henna.vercel.app). If the form rejects the Vercel URL, check with the organizer before using an attempt.
+3. **LinkedIn profile** — your own profile URL, if eligible. If eligibility prevents providing one, ask the organizer for the accepted alternative. [LinkedIn service eligibility](https://www.linkedin.com/legal/user-agreement)
+
+Review the three links and make one submission by **December 8, 2026 at 6 PM IST**. Keep the second attempt for emergencies. The organizer requires only these three links.
 
 ## Known limitations
 
@@ -41,7 +34,7 @@ Group travel plans change halfway through. When someone joins after the hotel an
 - Settlement provides proposed transfers. Exact minimization applies to at most 16 nonzero balances.
 - Public ordinary-trip financial acceptance and genuine two-browser Realtime delivery have partial evidence. Hosted rollback tests confirmed the financial transaction, closure permissions and broadcast emission. The demo and public guest invitation have genuine browser evidence.
 
-## Two-minute walkthrough script
+## Optional walkthrough script
 
 | Time | On screen and narration |
 | --- | --- |

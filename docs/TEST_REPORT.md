@@ -1,5 +1,14 @@
 # Test report
 
+## 2026-12-08 · Phase 09D submission freeze
+
+The focused review reused Phase 09C evidence for code quality, security, efficiency, testing, accessibility and problem statement alignment. Native print was the only implementation gap addressed. The existing finance screens, settlement solver and frozen PostgreSQL snapshot supply the printed values.
+
+- **Targeted regression passed.** 20 tests across financial pages and PostgreSQL expenses, including the official Rajasthan fixture and final report behavior. Lint, strict TypeScript and the hosting build passed. The earlier full run remains recorded below.
+- **Print passed.** Chrome rendered the closed Rajasthan report from a locally migrated PostgreSQL fixture, verified the named print action and generated a two-page PDF. Text readback confirmed the trip, currency, ₹12,600 total, people, spending breakdowns and three proposed transfers. App navigation, account controls, copy controls and browser headers and footers were absent. The unit test also verified two spending dates outside the same chart window and that live analytics has no print button.
+- **Existing public acceptance limits.** The earlier public ordinary-trip expense-through-closure and two-browser Realtime delivery checks remain unverified.
+- **Production passed.** The approved canonical release served byte-identical analytics JavaScript and print CSS from the reviewed build. Clean Chrome checked public landing at 390 and 1440 px, genuine Turnstile asset loading and the signed-out nested refresh. Vercel kept the Preview and generated URLs protected. [Production](https://tripsplit-sigma-henna.vercel.app)
+
 ## 2026-12-08 · Phase 09C first-submission audit
 
 | Criterion | Finding and verification |

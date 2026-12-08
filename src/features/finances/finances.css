@@ -64,3 +64,38 @@
   .finance-chart { height: 12rem; }
   .finance-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+.finance-report { display: contents; }
+.finance-print-only { display: none; }
+
+@media print {
+  body:has(.finance-report[data-final]) {
+    background: white;
+    font-size: 10pt;
+  }
+  body:has(.finance-report[data-final]) :is(.site-header, .site-footer, .skip-link, .trip-nav),
+  body:has(.finance-report[data-final]) .trip-workspace > :not(.trip-shell),
+  .finance-report[data-final] :is(.finance-no-print, .finance-chart, .finance-actions, .finance-swatch) {
+    display: none !important;
+  }
+  .trip-workspace:has(.finance-report[data-final]),
+  .trip-workspace:has(.finance-report[data-final]) :is(.trip-shell, .trip-content),
+  .finance-report[data-final] .finance-grid {
+    display: block;
+    width: auto;
+    padding: 0;
+    margin: 0;
+  }
+  .finance-report[data-final] .finance-print-only { display: block; }
+  .finance-report[data-final] .trip-panel {
+    padding: 0;
+    border: 0;
+    margin-bottom: .85rem;
+  }
+  .finance-report[data-final] :is(h2, h3) { break-after: avoid; }
+  .finance-report[data-final] :is(tr, li, .finance-metrics > div) { break-inside: avoid; }
+  .finance-report[data-final] .finance-metrics > div { padding: .15rem 0; }
+  .finance-report[data-final] :is(.finance-member-table th, .finance-member-table td, .finance-lines li, .finance-transfers li) {
+    padding-block: .2rem;
+  }
+}
