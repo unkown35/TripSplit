@@ -2,11 +2,11 @@
 
 ## Current status
 
-**2026-12-08.** Owner-approved production deployment `dpl_4PVKUNpFG5s4iN39SRRWkCzJbiLj` serves Phase 09D source `3be8587`. Vercel **Standard Protection** allows public access to the canonical domain. Signed-out probes confirmed HTTP 302 to Vercel sign-in on Preview and the generated production URL. The immediate rollback target is Phase 09C deployment `dpl_HVdkZ2EW1LtYzGStwuDHjWNFLAot`. [Production](https://tripsplit-sigma-henna.vercel.app) · [Protected Preview](https://tripsplit-p4a4pevax-trip-split3.vercel.app)
+**2026-12-08.** Production deployment `dpl_9nZ2Dm1YR7MEiJuoTRE5KWiast4t` serves refactored source `031758c`. Vercel **Standard Protection** allows public access to the canonical domain. Signed-out probes confirmed HTTP 302 to Vercel sign-in on Preview and the generated production URL. The immediate rollback target is Phase 09D deployment `dpl_4PVKUNpFG5s4iN39SRRWkCzJbiLj`. [Production](https://tripsplit-sigma-henna.vercel.app) · [Protected Preview](https://tripsplit-p4a4pevax-trip-split3.vercel.app)
 
 Supabase project `yimhxgpxxtfrzjicujiq` uses `https://tripsplit-sigma-henna.vercel.app` as Site URL. Readback confirmed the exact canonical, Phase 09A Preview and both localhost callbacks. Production and Preview have identical public Supabase and Turnstile variables. After promotion, Supabase again rejected missing and invalid CAPTCHA tokens. Email confirmation remains required. [Test report](TEST_REPORT.md)
 
-The owner verified street-level maps, Day 4 participation, settlement and both private demo actions on the Phase 09A Preview. Phase 09C passed clean-browser landing, guest-route, Turnstile loading and signed-out nested refresh checks after promotion. Public ordinary-trip expense-through-closure and two-browser delivery remain unverified.
+The owner confirmed a signed-in smoke test on the current production release using an existing Rajasthan demo. The smoke covered demo resume, itinerary, allocation preview, members, settings and settlement. Public ordinary-trip expense-through-closure and two-browser delivery remain unverified. [Test report](TEST_REPORT.md#2026-12-08--refactored-release-production-smoke)
 
 Vercel project `trip-split3/tripsplit` uses Hobby and Node.js 24. The assigned production hostname is `tripsplit-sigma-henna.vercel.app`. For automatic deployments, authorize the Vercel GitHub app in **Settings → Git → Connect Git Repository** with access limited to `unkown35/TripSplit`. CLI deployments work independently. [Public source repository](https://github.com/unkown35/TripSplit) · [Vercel for GitHub](https://vercel.com/docs/git/vercel-for-github)
 

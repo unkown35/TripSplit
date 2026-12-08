@@ -1,5 +1,15 @@
 # Test report
 
+## 2026-12-08 · Refactored release production smoke
+
+The owner manually resumed an existing Rajasthan demo in a signed-in session on the canonical production deployment `dpl_9nZ2Dm1YR7MEiJuoTRE5KWiast4t`, running source `031758c` with public application snapshot `cd974c0`. [Production](https://tripsplit-sigma-henna.vercel.app)
+
+- **Owner-confirmed.** The existing demo resumed, and Itinerary, Members, and Trip settings loaded correctly.
+- **Owner-confirmed.** An equal-split preview allocated ₹1,000 across four participants at ₹250 each, with zero unallocated amount. The owner cancelled without saving.
+- **Owner-confirmed.** SettleIQ showed three optimized transfers totaling ₹4,900, matching the original Rajasthan scenario.
+
+This read-only demo smoke covers routing, rendering, and allocation preview. The separate public ordinary-trip expense-through-closure and two-browser Realtime delivery checks remain unverified.
+
 ## 2026-12-08 · Phase 09D submission freeze
 
 The focused review reused Phase 09C evidence for code quality, security, efficiency, testing, accessibility and problem statement alignment. Native print was the only implementation gap addressed. The existing finance screens, settlement solver and frozen PostgreSQL snapshot supply the printed values.
