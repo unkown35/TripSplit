@@ -6,6 +6,12 @@ import { result, tripClient } from '../trips/data'
 import type { Mode, Trip } from '../trips/data'
 import { useMutationId, useTripAction } from '../trips/requests'
 import { useTrip } from '../trips/trip-context'
+import { StopAttendancePanel, StopAttendanceSummary } from '../trips/StopAttendance'
+import { LocationField } from './LocationField'
+import { ItineraryMap } from './ItineraryMap'
+import { googleDirections, googlePlace } from './map-route'
+import { validCoordinates } from './locations'
+import type { Coordinates } from './locations'
 import { modes, tripLocalInput } from '../trips/trip-input'
 import { draftRoute, edgeKey, moveStop, readStop, routePlan } from './route-model'
 import type { DraftStop, RouteDraft } from './route-model'
@@ -18,15 +24,20 @@ const asDate = (iso: string, timezone: string) => new Intl.DateTimeFormat('en-IN
   timeZone: timezone, dateStyle: 'medium', timeStyle: 'short',
 }).format(new Date(iso))
 
-function StopForm({ stop, timezone, apply, cancel }: {
+function StopForm({ stop, timezone, nearby, apply, cancel }: {
   stop: DraftStop | undefined
   timezone: string
+  nearby: Coordinates | undefined
   apply: (stop: DraftStop) => void
   cancel: () => void
 }) {
   const [arrival, setArrival] = useState(stop?.arrival_at ? tripLocalInput(stop.arrival_at, timezone) : '')
   const [departure, setDeparture] = useState(stop?.departure_at ? tripLocalInput(stop.departure_at, timezone) : '')
   const [error, setError] = useState('')
+  const [latitude, setLatitude] = useState(String(stop?.latitude ?? ''))
+  const [longitude, setLongitude] = useState(String(stop?.longitude ?? ''))
+  const coordinates = latitude.trim() && longitude.trim() && validCoordinates(Number(latitude),Number(longitude))
+    ? { latitude:Number(latitude), longitude:Number(longitude) } : null
   const field = useRef<HTMLInputElement>(null)
   useEffect(() => { field.current?.focus() }, [])
   return (
@@ -37,7 +48,11 @@ function StopForm({ stop, timezone, apply, cancel }: {
         try { apply(readStop(new FormData(event.currentTarget), stop, timezone)) }
         catch (reason) { setError(reason instanceof Error ? reason.message : 'Check the stop details.') }
       }}>
-        <label className="trip-field trip-full">Place name<input ref={field} name="place_name" defaultValue={stop?.place_name} maxLength={180} required /></label>
+        <LocationField className="trip-full" label="Place name" name="place_name" initial={stop?.place_name ?? ''}
+          inputRef={field} coordinates={coordinates} nearby={nearby} onPlace={place => {
+            setLatitude(String(place?.latitude ?? ''))
+            setLongitude(String(place?.longitude ?? ''))
+          }} />
         <label className="trip-field">Planned arrival<input type="datetime-local" step={1} name="arrival_at" value={arrival} onChange={event => setArrival(event.target.value)} /></label>
         <label className="trip-field">Planned departure<input type="datetime-local" step={1} name="departure_at" value={departure} onChange={event => setDeparture(event.target.value)} /></label>
         <p className="trip-muted trip-full">Times use {timezone}.</p>
@@ -50,8 +65,8 @@ function StopForm({ stop, timezone, apply, cancel }: {
         <details className="trip-full">
           <summary>Optional coordinates</summary>
           <div className="trip-form">
-            <label className="trip-field">Latitude<input type="number" name="latitude" min={-90} max={90} step="any" defaultValue={stop?.latitude ?? ''} /></label>
-            <label className="trip-field">Longitude<input type="number" name="longitude" min={-180} max={180} step="any" defaultValue={stop?.longitude ?? ''} /></label>
+            <label className="trip-field">Latitude<input type="number" name="latitude" min={-90} max={90} step="any" value={latitude} onChange={event => setLatitude(event.target.value)} /></label>
+            <label className="trip-field">Longitude<input type="number" name="longitude" min={-180} max={180} step="any" value={longitude} onChange={event => setLongitude(event.target.value)} /></label>
           </div>
         </details>
         {error && <p className="auth-notice auth-notice--error trip-full" role="alert">{error}</p>}
@@ -64,22 +79,24 @@ function StopForm({ stop, timezone, apply, cancel }: {
   )
 }
 
-function StopRow({ stop, next, position, count, editing, disabled, mode, timezone, move, insert, edit, remove, setMode }: {
+function StopRow({ stop, next, position, count, editing, disabled, mode, timezone, move, insert, edit, remove, setMode, selected, select }: {
   stop: DraftStop; next: DraftStop | undefined; position: number; count: number; editing: boolean; disabled: boolean
   mode: Mode | undefined; timezone: string; move: (from: number, to: number) => void
   insert: (index: number) => void; edit: (id: string) => void; remove: () => void
   setMode: (from: string, to: string, mode: Mode | undefined) => void
+  selected: boolean; select: (id: string) => void
 }) {
   const { setNodeRef, setActivatorNodeRef, transform, transition, isDragging, attributes, listeners } =
     useSortable({ id: stop.id, disabled: !editing || disabled })
   const Icon = mode ? icons[mode] : MapPin
   const endpoint = position === 0 ? 'Origin' : position === count - 1 ? 'Destination' : `Stop ${position}`
+  const directions = next && mode ? googleDirections([stop,next],[mode]) : null
   return (
     <li ref={setNodeRef} className={isDragging ? 'itinerary-row itinerary-dragging' : 'itinerary-row'} style={{
       ...(transform && { transform: `translate3d(${transform.x}px,${transform.y}px,0)` }),
       transition,
     }}>
-      <div className="itinerary-stop">
+      <div className="itinerary-stop" data-selected={selected || undefined}>
         <div className="itinerary-stop-head">
           <div><span className="itinerary-marker">{endpoint}</span><h3>{stop.place_name}</h3></div>
           {editing && <div className="itinerary-actions">
@@ -105,6 +122,14 @@ function StopRow({ stop, next, position, count, editing, disabled, mode, timezon
           </dl>
         )}
         {stop.notes && <p className="itinerary-notes">{stop.notes}</p>}
+        {!editing && <>
+          <div className="route-map-controls">
+            {validCoordinates(stop.latitude,stop.longitude) && <button type="button" className="action-link action-link--secondary"
+              aria-pressed={selected} onClick={() => select(stop.id)}>Select {stop.place_name} on map</button>}
+            <a href={googlePlace(stop)} target="_blank" rel="noreferrer">Open in Google Maps</a>
+          </div>
+          <StopAttendanceSummary stop={stop.id} />
+        </>}
       </div>
       {next && <div className="itinerary-leg">
         <Icon size={19} aria-hidden="true" />
@@ -119,7 +144,10 @@ function StopRow({ stop, next, position, count, editing, disabled, mode, timezon
           </label>
           <button type="button" className="action-link action-link--secondary" disabled={disabled}
             aria-label={`Insert stop after ${stop.place_name}`} onClick={() => insert(position + 1)}><Plus size={16} aria-hidden="true" /> Insert stop</button>
-        </> : <span>{mode ? modes[mode] : 'Travel mode pending'}</span>}
+        </> : <>
+          <span>{mode ? modes[mode] : 'Travel mode pending'}</span>
+          {directions && <a href={directions} target="_blank" rel="noreferrer">Google Maps directions</a>}
+        </>}
       </div>}
     </li>
   )
@@ -134,6 +162,8 @@ export default function ItineraryPage() {
   const [target, setTarget] = useState<Target | null>(null)
   const [status, setStatus] = useState('')
   const [conflict, setConflict] = useState(false)
+  const [selected, select] = useState<string>()
+  const [mapOpen, setMapOpen] = useState(false)
   const action = useTripAction()
   const request = useMutationId()
   const pointer = useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
@@ -141,6 +171,9 @@ export default function ItineraryPage() {
   const sensors = useSensors(pointer, keyboard)
   const view = draft ?? draftRoute(stops, legs)
   const previous = target && 'id' in target ? view.stops.find(stop => stop.id === target.id) : undefined
+  const neighbor = target && 'index' in target ? view.stops[target.index - 1] : undefined
+  const nearby = neighbor && validCoordinates(neighbor.latitude,neighbor.longitude)
+    ? { latitude:neighbor.latitude!, longitude:neighbor.longitude! } : undefined
   const able = canEditRoute && routeReady
   const disabled = action.pending || !able || conflict || !!target
   const nameOf = (id: string | number) => view.stops.find(stop => stop.id === id)?.place_name ?? 'Stop'
@@ -184,7 +217,7 @@ export default function ItineraryPage() {
   }
 
   return (
-    <section className="trip-panel itinerary-panel">
+    <><section className="trip-panel itinerary-panel">
       <div className="trip-section-head">
         <div><h2>Itinerary</h2><p className="trip-muted">{trip.start_date} to {trip.end_date} · {trip.timezone}</p></div>
         {!draft && able && <div className="itinerary-actions">
@@ -193,13 +226,15 @@ export default function ItineraryPage() {
         </div>}
       </div>
       {!routeReady && <p className="auth-notice" role="status">The saved route is available. Editing will be enabled after the database update.</p>}
+      {!draft && <ItineraryMap stops={stops} legs={legs} selected={selected} select={select}
+        open={mapOpen} toggle={() => setMapOpen(open => !open)} />}
       {routeSaved && !draft && <p className="auth-notice" role="status">Itinerary saved. Your trip members can see the changes after refresh.</p>}
       {draft && <div className="itinerary-draft-banner">
         <p>Review the order and choose a mode for each new connection before saving.</p>
         <button type="button" className="action-link action-link--secondary" disabled={disabled}
           onClick={() => setTarget({ index: Math.max(0, draft.stops.length - 1) })}><Plus size={17} aria-hidden="true" /> Add stop</button>
       </div>}
-      {target && draft && <StopForm stop={previous} timezone={draft.timezone} apply={apply} cancel={() => setTarget(null)} />}
+      {target && draft && <StopForm stop={previous} timezone={draft.timezone} nearby={nearby} apply={apply} cancel={() => setTarget(null)} />}
       {!view.stops.length && <p className="trip-empty">No stops have been saved for this trip.</p>}
       <DndContext sensors={sensors} collisionDetection={closestCenter} accessibility={{ announcements: {
         onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}.`,
@@ -214,6 +249,7 @@ export default function ItineraryPage() {
             {view.stops.map((stop, position) => {
               const next = view.stops[position + 1]
               return <StopRow key={stop.id} stop={stop} next={next} position={position} count={view.stops.length}
+                selected={selected === stop.id} select={id => { select(id); setMapOpen(true) }}
                 editing={!!draft} disabled={disabled} timezone={draft?.timezone ?? trip.timezone}
                 mode={next ? view.modes[edgeKey(stop.id, next.id)] : undefined}
                 move={move} insert={index => setTarget({ index })} edit={id => setTarget({ id })}
@@ -248,6 +284,6 @@ export default function ItineraryPage() {
           }}>Cancel changes</button>
         </div>
       </div>}
-    </section>
+    </section>{!draft && <StopAttendancePanel />}</>
   )
 }

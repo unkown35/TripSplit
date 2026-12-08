@@ -59,3 +59,78 @@
 @media (max-width: 520px) {
   .trip-form { grid-template-columns: minmax(0, 1fr); }
 }
+.participation-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  margin: 0.75rem 0 0.35rem;
+}
+
+.participation-track {
+  position: relative;
+  min-height: 0.55rem;
+  background: var(--color-soft);
+  border-radius: 0.5rem;
+  margin: 0.35rem 0 0.6rem;
+}
+
+.participation-track span {
+  position: absolute;
+  height: 100%;
+  background: var(--color-deep-teal);
+  border-radius: inherit;
+}
+
+.participation-track .participation-travel { background: var(--color-forest); }
+.participation-track[data-status="Departure scheduled"] span { background: var(--color-amber); }
+.participation-track[data-status="Departed"] span { background: var(--color-muted); }
+.participation-track[data-status="Starts later"] span {
+  background: var(--color-surface);
+  border: 1px dashed var(--color-deep-teal);
+}
+
+#stop-attendance > summary { cursor: pointer; color: var(--color-forest); }
+.stop-attendance-summary { margin-block: 0.55rem; }
+.stop-attendance-names,
+.attendance-roster {
+  list-style: none;
+  margin: 0.35rem 0 0.75rem;
+  padding: 0;
+}
+.stop-attendance-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.stop-attendance-names li {
+  padding: 0.125rem 0.5rem;
+  background: var(--color-soft);
+  border-radius: 0.6rem;
+  overflow-wrap: anywhere;
+}
+.attendance-roster li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+}
+.attendance-editor {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.attendance-editor p { flex-basis: 100%; }
+.demo-entry { display: grid; justify-items: start; gap: .85rem; max-width: 44rem; }
+.demo-guide { border-inline-start: .25rem solid var(--color-deep-teal); }
+.demo-guide summary { cursor: pointer; font-weight: 700; padding-block: .4rem; }
+.demo-guide p { margin-block: .6rem; }
+.demo-guide ol { list-style: decimal inside; display: grid; gap: .65rem; margin-block: .8rem; }
+.demo-guide a { color: var(--color-deep-teal); font-weight: 650; text-decoration: underline; }
+.trip-actions .action-link { min-height: 44px; }

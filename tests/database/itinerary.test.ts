@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { randomUUID } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import type { Database } from '../../src/lib/supabase/database.types'
@@ -19,11 +19,11 @@ let db: PGlite
 
 beforeAll(async () => {
   db = await PGlite.create()
-  for (const file of ['./auth-stub.sql',
-    '../../supabase/migrations/20261207110000_phase02_foundation.sql',
-    '../../supabase/migrations/20261207152000_phase03_trip_workspace.sql',
-    '../../supabase/migrations/20261207161000_phase04_itinerary.sql',
-  ]) await db.exec(await readFile(new URL(file, import.meta.url), 'utf8'))
+  await db.exec(await readFile(new URL('./auth-stub.sql', import.meta.url), 'utf8'))
+  const migrations = new URL('../../supabase/migrations/', import.meta.url)
+  for (const file of (await readdir(migrations)).filter(name => name.endsWith('.sql')).sort()) {
+    await db.exec(await readFile(new URL(file, migrations), 'utf8'))
+  }
   for (const person of [admin, member, outsider, former]) {
     await db.query('insert into auth.users(id,email) values ($1,$2)', [person, person + '@example.test'])
   }
@@ -63,6 +63,70 @@ function plan(stops: Draft[], modes: Leg['mode'][]) {
 function save(id: string, version: number, route: ReturnType<typeof plan>, actor: string | null = admin, request = randomUUID()) {
   return as<{ version: number }>(actor, 'select public.save_trip_route($1,$2,$3,$4) version', [id, version, request, route])
 }
+
+it('creates selected endpoints atomically, preserves the legacy manual path, and rejects invalid coordinates', async () => {
+  const creation = { ...tripDetails, origin_coordinates:{latitude:28.61,longitude:77.20},
+    destination_coordinates:{latitude:24.58,longitude:73.68} }
+  const request = randomUUID()
+  const create = (details:object, id=randomUUID()) =>
+    as<{id:string}>(admin,'select public.create_trip($1,$2) id',[id,details])
+  const trip = (await create(creation,request))!.id
+  expect(await create(creation,request)).toEqual({id:trip})
+  const route = await read(trip)
+  expect(route.stops.map(stop=>[stop.place_name,stop.latitude,stop.longitude]))
+    .toEqual([['Delhi',28.61,77.20],['Udaipur',24.58,73.68]])
+  const manual = (await create(tripDetails))!.id
+  expect((await read(manual)).stops.every(stop=>stop.latitude===null&&stop.longitude===null)).toBe(true)
+  const badRequest = randomUUID()
+  await expect(create({...creation,origin_coordinates:{latitude:28.61}},badRequest)).rejects.toMatchObject({code:'22023'})
+  await expect(create({...creation,origin_coordinates:{latitude:91,longitude:77.20}},badRequest)).rejects.toMatchObject({code:'22023'})
+  expect(await create(creation,badRequest)).toEqual({id:expect.any(String)})
+  const [origin,destination] = route.stops.map(draft)
+  const ajmer = {...newStop('Ajmer'),latitude:26.45,longitude:74.64}
+  await save(trip,1,plan([origin!,ajmer,destination!],['train','car_cab']))
+  expect((await read(trip)).stops[1]).toMatchObject({id:ajmer.id,latitude:26.45,longitude:74.64})
+})
+
+it('scopes attendance to stable stop IDs and active actors, and retains archived choices', async () => {
+  const id = await fixture()
+  const other = await fixture()
+  const ids = (await db.query<{id:string; user_id:string}>('select id,user_id from public.trip_members where trip_id=$1',[id])).rows
+  const memberId = ids.find(row => row.user_id === member)!.id
+  const adminId = ids.find(row => row.user_id === admin)!.id
+  const formerId = ids.find(row => row.user_id === former)!.id
+  const [d,u] = (await read(id)).stops.map(draft)
+  const jaipur = newStop('Jaipur')
+  await save(id,1,plan([d!,jaipur,u!],['train','bus']))
+  const write = (actor:string|null, stop=jaipur.id, person=memberId, version=0, preference='attending') =>
+    as<{version:number}>(actor,'select public.set_stop_attendance($1,$2,$3,$4,$5) version',[id,stop,person,version,preference])
+  expect(await write(member)).toEqual({version:1})
+  expect(await write(admin,jaipur.id,memberId,1,'skipping')).toEqual({version:2})
+  expect((await db.query<{count:number}>(
+    "select count(*)::int as count from realtime.messages where topic=$1 and private and payload->>'action'='stop_attendance_changed'",
+    ['trip:'+id])).rows[0]).toEqual({count:2})
+  await expect(write(member)).rejects.toMatchObject({code:'40001'})
+  await expect(write(member,jaipur.id,adminId)).rejects.toMatchObject({code:'42501'})
+  await expect(write(former,jaipur.id,formerId)).rejects.toMatchObject({code:'42501'})
+  await expect(write(outsider)).rejects.toMatchObject({code:'42501'})
+  await expect(write(null)).rejects.toMatchObject({code:'42501'})
+  await expect(write(admin,(await read(other)).stops[0]!.id)).rejects.toMatchObject({code:'22023'})
+  const foreignPerson = (await db.query<{id:string}>('select id from public.trip_members where trip_id=$1 limit 1',[other])).rows[0]!
+  await expect(write(admin,jaipur.id,foreignPerson.id)).rejects.toMatchObject({code:'22023'})
+  await expect(as(member,'delete from public.stop_attendance where stop_id=$1',[jaipur.id])).rejects.toMatchObject({code:'42501'})
+  expect(await as(outsider,'select count(*)::int as count from public.stop_attendance where trip_id=$1',[id])).toEqual({count:0})
+  const reordered = (await read(id)).stops.map(draft)
+  const ajmer = newStop('Ajmer')
+  await save(id,2,plan([reordered[1]!,reordered[0]!,ajmer,reordered[2]!],['walking','train','bus']))
+  const attendance = await as<{preferences:{stop_id:string;preference:string}[]}>(former,
+    'select jsonb_agg(jsonb_build_object(\'stop_id\',stop_id,\'preference\',preference)) preferences from public.stop_attendance where trip_id=$1',[id])
+  expect(attendance?.preferences).toEqual([{stop_id:jaipur.id,preference:'skipping'}])
+  const remaining = (await read(id)).stops.filter(stop => stop.id !== jaipur.id).map(draft)
+  await save(id,3,plan(remaining,['train','bus']))
+  await expect(write(admin,jaipur.id,memberId,2)).rejects.toMatchObject({code:'22023'})
+  expect(await as(former,'select preference from public.stop_attendance where stop_id=$1',[jaipur.id])).toEqual({preference:'skipping'})
+  await as(admin,'select public.close_trip_finances($1,$2)',[id,randomUUID()])
+  await expect(write(admin,ajmer.id)).rejects.toMatchObject({code:'42501'})
+})
 
 it('inserts Ajmer in the official fixture and preserves both unaffected legs, then reconnects on removal', async () => {
   const id = await fixture()

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -19,12 +20,13 @@ const base: FinancialReport={
 }
 
 function page(element:React.ReactNode, refresh=vi.fn()) {
-  render(<MemoryRouter><Routes>
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(<QueryClientProvider client={client}><MemoryRouter><Routes>
     <Route element={<Outlet context={{trip:{id:'trip'},viewerId:'r',canManage:true,refresh}} />}>
       <Route index element={element} />
     </Route>
     <Route path="/trips/trip/analytics" element={<h2>Final report route</h2>} />
-  </Routes></MemoryRouter>)
+  </Routes></MemoryRouter></QueryClientProvider>)
   return refresh
 }
 

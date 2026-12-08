@@ -12,15 +12,17 @@ const eligible = 'Eligible on expense date'
 type Selection = { exact: string; reason: string }
 
 export function ExpenseForm({ expense, close, saved }: { expense: Expense | undefined; close: () => void; saved: (message: string) => void }) {
-  const { trip, members, stops, legs, viewerId, canManage, canEditRoute, now } = useTrip()
+  const { trip, members, stops, legs, viewerId, canManage, canEditRoute, attendance } = useTrip()
   const currency = trip.currency
-  const [initialTime] = useState(() => expense?.occurred_at ?? new Date(now).toISOString())
+  const [initialTime] = useState(() => expense?.occurred_at ?? new Date().toISOString())
   const originalLocal = tripLocalInput(initialTime, trip.timezone)
   const [date, setDate] = useState(originalLocal)
   const [amount, setAmount] = useState(expense ? minorInput(expense.amount_minor, currency) : '')
   const [payer, setPayer] = useState(expense?.payer_member_id ?? viewerId ?? '')
   const [split, setSplit] = useState<Split>(expense?.split_type ?? 'equal')
   const [fixed, setFixed] = useState(expense?.is_fixed ?? false)
+  const existingLocation = expense?.stop_id ? 'stop/'+expense.stop_id : expense?.leg_id ? 'leg/'+expense.leg_id : ''
+  const [location, setLocation] = useState(existingLocation)
   const [selected, setSelected] = useState<Record<string, Selection>>(() => Object.fromEntries(
     expense ? expense.shares.map(share => [share.member_id, { exact: minorInput(share.amount_minor, currency), reason: share.override_reason ?? '' }])
       : members.filter(member => eligibility(member, initialTime) === eligible).map(member => [member.id, { exact: '', reason: '' }]),
@@ -60,7 +62,10 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
     ...stops.map(stop => ({ value: 'stop/'+stop.id, label: stop.place_name })),
     ...legs.map(leg => ({ value: 'leg/'+leg.id, label: `${names.get(leg.from_stop_id)} → ${names.get(leg.to_stop_id)} · ${modes[leg.mode]}` })),
   ]
-  const existingLocation = expense?.stop_id ? 'stop/'+expense.stop_id : expense?.leg_id ? 'leg/'+expense.leg_id : ''
+  const associatedStop = stops.find(stop => location === 'stop/'+stop.id)
+  const attendanceRead = attendance?.response
+  const stopPreferences = !fixed && associatedStop && attendanceRead?.status === 'ready' && !attendance.staleError && attendanceRead.data
+    ? new Map(attendanceRead.data.filter(row => row.stop_id === associatedStop.id).map(row => [row.member_id, row.preference])) : null
   const payerMember = memberMap.get(payer)
   const payerEligible = payerMember && eligibility(payerMember,occurred) === eligible
   const invalid = ids.some(id => {
@@ -81,12 +86,13 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
       <div className="trip-section-head"><h2>{expense ? 'Edit expense' : 'Add expense'}</h2><p className="trip-muted">{currency} · {trip.timezone}</p></div>
       <form className="trip-form" onSubmit={event => {
         event.preventDefault()
+        if (!canEditRoute || conflict) return
         const form = new FormData(event.currentTarget)
         void action.run(async () => {
-          const [kind, location] = String(form.get('location') ?? '').split('/')
+          const [kind, linkedId] = location.split('/')
           const change: Record<string, Json> = {
             currency, timezone: trip.timezone, title: String(form.get('title') ?? '').trim(), category: String(form.get('category')),
-            notes: String(form.get('notes') ?? '').trim() || null, stop_id: kind === 'stop' ? location! : null, leg_id: kind === 'leg' ? location! : null,
+            notes: String(form.get('notes') ?? '').trim() || null, stop_id: kind === 'stop' ? linkedId! : null, leg_id: kind === 'leg' ? linkedId! : null,
           }
           if (financeChanged) {
             if (!occurred) throw new Error(timeError)
@@ -137,6 +143,12 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
           setSplit(next)
         }}><option value="equal">Equal split</option><option value="exact">Exact amounts</option></select></label>
         <label className="expense-check"><input type="checkbox" checked={fixed} onChange={event => setFixed(event.target.checked)} /> Fixed cost or advance booking</label>
+        <label className="trip-field trip-full">Location (optional)<select name="location" value={location} onChange={event => setLocation(event.target.value)}>
+          <option value="">No location</option>
+          {!!location && !locations.some(item => item.value === location) &&
+            <option value={location}>{expense?.location_name ?? 'Selected location'} · Archived or unavailable</option>}
+          {locations.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+        </select></label>
         <fieldset className="expense-people trip-full">
           <legend>Participants</legend>
           <div className="trip-section-head">
@@ -146,6 +158,20 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
                 .map(member => [member.id,{exact:selected[member.id]?.exact ?? '',reason:''}])))
             }}>Select eligible</button>
           </div>
+          {stopPreferences && <div className="trip-muted">
+            <p>{associatedStop?.place_name} attendance is a suggestion. Review the selected travellers and shares before saving.</p>
+            <button type="button" className="action-link action-link--secondary" disabled={!occurred || action.pending}
+              onClick={() => setSelected(current => {
+                const next = { ...current }
+                for (const person of members) {
+                  if (eligibility(person,occurred) !== eligible) continue
+                  const preference = stopPreferences.get(person.id)
+                  if (preference === 'attending' && !next[person.id]) next[person.id] = { exact: '', reason: '' }
+                  if (preference === 'skipping' && !next[person.id]?.reason) delete next[person.id]
+                }
+                return next
+              })}>Apply attendance suggestions</button>
+          </div>}
           {financeChanged && invalid && <p className="auth-notice auth-notice--error" role="status">Review selected people outside the expense date.</p>}
           {members.map(person => {
             const pick = selected[person.id]
@@ -170,6 +196,11 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
                 : pick ? (fixed && status===eligible ? 'Included as a fixed-cost commitment' : status)
                   : status===eligible ? 'Eligible · Not selected' : status}
               </p>
+              {stopPreferences && status === eligible && <p className="trip-muted">
+                {stopPreferences.get(person.id) === 'attending' ? 'Attending this stop · Recommended'
+                  : stopPreferences.get(person.id) === 'skipping' ? 'Skipping this stop · Review before including'
+                  : 'Stop attendance unknown · Review manually'}
+              </p>}
               {override && canManage && <label className="trip-field">Admin override reason for {person.displayName}
                 <span className="trip-muted">This charges a person outside their participation dates.</span>
                 <input maxLength={500} required value={pick.reason} onChange={event => editSelection(person.id,{...pick,reason:event.target.value})} />
@@ -185,14 +216,9 @@ export function ExpenseForm({ expense, close, saved }: { expense: Expense | unde
           {financeChanged && remaining !== null && <span>{remaining < 0n ? 'Excess' : 'Remaining'} <strong>{formatMinor(remaining < 0n ? -remaining : remaining,currency)}</strong></span>}
           {financeChanged && (amount || ids.length===0) && previewError && <span>{previewError}</span>}
         </div>
-        <label className="trip-field trip-full">Location (optional)<select name="location" defaultValue={existingLocation}>
-          <option value="">No location</option>
-          {!!existingLocation && !locations.some(location => location.value===existingLocation) &&
-            <option value={existingLocation}>{expense?.location_name ?? 'Saved location'} · Archived</option>}
-          {locations.map(location => <option key={location.value} value={location.value}>{location.label}</option>)}
-        </select></label>
         <label className="trip-field trip-full">Notes (optional)<textarea name="notes" rows={2} maxLength={2000} defaultValue={expense?.notes ?? ''} /></label>
         {action.error && <p className="auth-notice auth-notice--error trip-full" role="alert">{action.error}</p>}
+        {!canEditRoute && <p className="trip-full" role="status">Expense editing is unavailable. Your draft is still shown.</p>}
         <div className="trip-actions trip-full">
           <button className="action-link action-link--secondary" type="button" disabled={action.pending} onClick={close}>
             {conflict ? 'Close and reload ledger' : 'Cancel'}

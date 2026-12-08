@@ -1,0 +1,26 @@
+.location-field { position: relative; min-width: 0; }
+.location-field > label { margin-bottom: .35rem; }
+.location-input {
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: .65rem;
+  padding: .65rem .8rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.location-suggestions {
+  position: relative;
+  z-index: 2;
+  margin-top: .35rem;
+  border: 1px solid var(--color-line);
+  border-radius: .65rem;
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+.location-suggestions li, .location-suggestions p { padding: .6rem .8rem; }
+.location-suggestions li { cursor: pointer; }
+.location-suggestions li:hover, .location-suggestions li[aria-selected="true"] { background: var(--color-soft); }
+.location-suggestions a { color: var(--color-deep-teal); text-decoration: underline; }
+.location-pin-actions { display: flex; flex-wrap: wrap; gap: .45rem .65rem; align-items: center; margin-top: .5rem; }
+.location-pin-picker { margin-top: .75rem; }
+.location-pin-picker .route-map-canvas { height: 270px; }

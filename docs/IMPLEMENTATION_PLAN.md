@@ -1,6 +1,6 @@
 # Implementation plan
 
-**Phase 06 is verified on hosted Supabase.** Phase 06B has a public GitHub repository, protected Vercel Production, and hosted Turnstile on Preview. Production browser checks and public acceptance are pending. SMTP remains a separate email-delivery check. See the [deployment runbook](DEPLOYMENT.md) and [test evidence](TEST_REPORT.md).
+The consolidated workspace is public with hosted Turnstile after successful protected demo onboarding and owner-approved promotion. Phase 09A tracks the ordinary-trip two-browser financial and Realtime acceptance and the corresponding public source snapshot. [Deployment runbook](DEPLOYMENT.md) · [Test evidence](TEST_REPORT.md)
 
 | Phase | Priority and work | Dependency and exit gate |
 | --- | --- | --- |
@@ -11,8 +11,12 @@
 | 05 · Expenses and balances | Equal/exact splits, fixed costs, effective-time eligibility and audited overrides, location-linked ledger and live balances. | Passed hosted Rajasthan, authorization, concurrency and shared browser checks. Local PostgreSQL and TypeScript tests cover rounding, precision and randomized reconciliation. |
 | 06 · Analytics, settlement and closure | Reconciled breakdowns, exact SettleIQ and larger-group matching, administrator closure and immutable report. | Hosted Rajasthan, concurrent closure and browser checks passed. The exact solver passed the greedy counterexample and randomized oracle comparison. |
 | 06B · Secure early deployment | GitHub snapshot, protected Vercel preview, Turnstile, production Auth settings and public verification. | Owner approves the publication target and Auth changes. Hosted CAPTCHA and deployed guest workflows pass before the public launch. |
+| 07A · Financial verification and collaboration | Investigate public ledger persistence and add private trip notifications, query invalidation, reconnect recovery and short activity history. | Verify authorization, local regressions and a protected build. Production promotion and real browser financial acceptance need their own evidence. |
+| 07B · TripFlex participation and budget | Members timeline, stop attendance, FairSplit suggestions and ledger-backed budget progress. | Local suite, desktop/mobile fixture layout and hosted SQL authorization verified. Consolidated hosted browser verification remains Phase 09 work. |
+| 07C · Lightweight maps | Optional Geoapify search and raster maps, persisted coordinates, schematic legs and Google Maps links. | Verify no-key operation, coordinate persistence, responsive layout and provider integration when an eligible owner configures a key. |
 | 07 · Collaboration and maps | P1 Realtime, activity, budgets, MapLibre/Geoapify, TripFlex, optional destination associations. | Verify independent-client updates, refresh recovery, credential-free manual flows and truthful route labeling. P0 checks remain green. |
-| 08 · Evaluator experience | Isolated editable demo, mobile polish, keyboard and accessibility review, working landing actions. | Verify demo isolation and persistence, mobile input and accessibility without leaking real trip data. |
+| 08 · Evaluator experience | Isolated editable Rajasthan demo, guided exploration, landing actions and workspace polish. | Local responsive and hosted SQL checks verified. Full guest browser acceptance remains Phase 09 work. |
 | 09 · Release | Full acceptance testing and security review, public hosting and GitHub, release README, real screenshots and optional video. | Every official edge case passes against the intended deployment, durable nested routing works, licensing and secret checks pass, and evaluation availability is confirmed. |
+| 09A · Live maps and acceptance | Key-free OpenStreetMap tiles, confirmed pins, Day 4 demo chronology and protected candidate from the reviewed source. | Local regression and live imagery verified. Continue real demo onboarding and public release gates on the new candidate. |
 
 Only start P2 once the mandatory release gates and selected P1 features are stable. Use the official Rajasthan case from the specification as an integration fixture with independent accounts and persisted state.

@@ -1,8 +1,10 @@
 import { ArrowRight, CalendarDays, Compass, MapPin, Plus, UsersRound } from 'lucide-react'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ActionLink } from '../../components/ui/ActionLink'
 import { useAuth } from '../auth/auth-context'
+import { LocationField } from '../itinerary/LocationField'
+import type { Coordinates } from '../itinerary/locations'
 import { loadMyTrips, result, tripClient } from './data'
 import type { Trip } from './data'
 import { budgetInput, creationDetails, currencies, joinCredential, modes, travelStatus, zones } from './trip-input'
@@ -19,12 +21,19 @@ export function Notice({ text, retry }: { text: string; retry?: () => void }) {
 }
 
 export function TripFields({ trip }: { trip?: Trip }) {
+  const [origin, setOrigin] = useState<Coordinates | null>(null)
+  const [destination, setDestination] = useState<Coordinates | null>(null)
   return (
     <>
       <label className="trip-field trip-full">Trip name<input name="name" maxLength={120} required defaultValue={trip?.name} /></label>
       {!trip && <>
-        <label className="trip-field">Origin<input name="origin" maxLength={180} required placeholder="Delhi" /></label>
-        <label className="trip-field">Destination<input name="destination" maxLength={180} required placeholder="Jaipur" /></label>
+        <LocationField label="Origin" name="origin" coordinates={origin} nearby={destination ?? undefined} onPlace={setOrigin} />
+        <LocationField label="Destination" name="destination" coordinates={destination} nearby={origin ?? undefined} onPlace={setDestination} />
+        {([['origin',origin],['destination',destination]] as const).map(([name,place]) => place &&
+          <input key={name} type="hidden" name={name+'_coordinates'} value={JSON.stringify({
+            latitude: place.latitude, longitude: place.longitude,
+          })} />
+        )}
       </>}
       <label className="trip-field">Start date<input name="start_date" type="date" required defaultValue={trip?.start_date} /></label>
       <label className="trip-field">End date<input name="end_date" type="date" required defaultValue={trip?.end_date} /></label>
@@ -59,6 +68,7 @@ export function MyTripsPage() {
       <header className="trip-page-header">
         <div><h1>My trips</h1><p>Your itineraries and travel groups.</p></div>
         <div className="trip-actions">
+          <ActionLink to="/trips/demo" variant="secondary">Explore demo</ActionLink>
           <ActionLink to="/join" variant="secondary"><UsersRound size={17} aria-hidden="true" /> Join a trip</ActionLink>
           <ActionLink to="/trips/new"><Plus size={18} aria-hidden="true" /> Create trip</ActionLink>
         </div>
@@ -71,7 +81,7 @@ export function MyTripsPage() {
           {response.data.map(({ trip, origin, destination, role, memberCount }) => (
             <li key={trip.id}>
               <Link className="trip-card" to={`/trips/${trip.id}`}>
-                <div className="trip-card-meta"><MapPin size={20} aria-hidden="true" /><span className="trip-tag">{travelStatus(trip, new Date(now))}</span></div>
+                <div className="trip-card-meta"><MapPin size={20} aria-hidden="true" /><span className="trip-tag">{trip.is_demo ? 'Private demo' : travelStatus(trip, new Date(now))}</span></div>
                 <h2>{trip.name}</h2>
                 <p>{origin ?? 'Origin pending'} <span aria-hidden="true">→</span> {destination ?? 'Destination pending'}</p>
                 <p className="trip-meta"><CalendarDays size={16} aria-hidden="true" /> {trip.start_date} to {trip.end_date}</p>

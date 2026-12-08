@@ -72,3 +72,19 @@
   .expense-card summary > strong { grid-column: 2; }
   .expense-detail { margin-inline-start: 0; }
 }
+.trip-budget {
+  margin-block: 1rem;
+  padding-block-start: 0.8rem;
+  border-top: 1px solid var(--color-line);
+}
+.trip-budget progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--color-deep-teal);
+  margin-block: 0.6rem;
+}
+.trip-budget [data-budget="Over budget"],
+.trip-budget [data-budget="Budget reached"],
+.trip-budget [data-budget="Approaching budget"] {
+  border: 1px solid var(--color-amber);
+}

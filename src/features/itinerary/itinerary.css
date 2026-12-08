@@ -78,3 +78,32 @@
   .itinerary-stop-head .itinerary-actions { gap: .3rem; }
   .itinerary-leg > .action-link { margin-inline-start: 1.6rem; }
 }
+.route-map-panel { min-width: 0; background-color: var(--color-canvas); margin-block: .75rem; }
+.route-map-panel > p { margin-block: .35rem; }
+.route-map-canvas {
+  height: clamp(250px, 42vw, 400px);
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: .8rem;
+  background: var(--color-soft);
+  margin-block: .65rem;
+}
+.route-map-marker {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: .25rem;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-forest);
+  color: var(--color-surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+.route-map-marker[aria-pressed="true"] { background: var(--color-deep-teal); outline: 2px solid var(--color-forest); }
+.itinerary-stop[data-selected="true"] { outline: 2px solid var(--color-deep-teal); }
+.route-map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-block: .5rem; }
+.route-map-legend { display: flex; flex-wrap: wrap; gap: .45rem .75rem; }
+.route-map-legend li { display: flex; align-items: center; gap: .4rem; }
+.route-map-legend span { width: 1.35rem; border-top: 3px dashed; }
+.route-map-panel a, .route-map-controls a, .itinerary-leg a { color: var(--color-deep-teal); text-decoration: underline; }

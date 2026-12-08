@@ -16,7 +16,13 @@ The React and TypeScript single-page app starts in `src/main.tsx`. `src/app` own
 | `/trips/:tripId/analytics`, `/trips/:tripId/settlement` | Live analytics, payment instructions and the finalized financial report | 06 |
 | Unknown path | Not-found page with a home link | 01 |
 
-The reserved `/trips/preview` hierarchy retains the original static route previews. Private trip IDs require authentication and membership. The Vercel config serves the SPA for nested paths and applies a CSP that permits Turnstile and the linked Supabase endpoint. [Deployment runbook](DEPLOYMENT.md)
+The former `/trips/preview` links point to the private evaluator demo entry. Private trip IDs require authentication and membership. The Vercel config serves the SPA for nested paths and applies a CSP that permits Turnstile and the linked Supabase endpoint. [Deployment runbook](DEPLOYMENT.md)
+
+## Evaluator demo
+
+`open_evaluator_demo` accepts a signed-in caller and resumes their latest demo or creates a fresh, private Rajasthan copy. The transaction uses the existing trip, participation, route, expense and attendance functions. The evaluator is the real admin with the trip-local example name Aman. Riya, Karan and Neha have banned, credential-free referential rows with no Auth identities or sessions. Existing membership and report policies apply, and the database rejects demo invitations. A per-owner creation lock, request journal and two-copy cap prevent duplication. The project caps demos at 500. The normal trip creation quota still applies.
+
+The six example travel days end on the provisioning day in Asia/Kolkata so Neha has already joined when the evaluator opens the demo. Historic shares still follow the original Day 1, Day 2 and Day 4 occurrence times. Reporting reads the trip-scoped example names and uses the existing ledger and closure logic.
 
 One typed Supabase client loads on demand. It uses the publishable configuration, email/password and anonymous Auth, PKCE, persisted sessions, and automatic token refresh. Guest onboarding saves a display name through the same profile provisioning path as email accounts. A guest session has an authenticated user ID and follows the same membership policies. The public API key provides no private trip access on its own. Login and guest onboarding accept only internal return paths. Email confirmation uses the same-origin `/auth` callback and keeps invitation return paths in tab storage.
 
@@ -50,13 +56,23 @@ Composite foreign keys protect same-trip references. Ordered live stops use a de
 3. `ensure_profile()` and the seven workspace RPCs derive the actor from the session, fix an empty search path and grant execution to `authenticated`. Profile provisioning runs after sign-in. Trip roles are independent of editable Auth metadata.
 4. Trip mutations lock the trip before changing child records. Creation and redemption also serialize by actor where they enforce quotas and idempotency. Settings, itinerary and each membership have independent versions. Closed trips deny mutations. Itinerary saves require a currently eligible admin or member. Settings and roster changes require a currently eligible administrator.
 5. A scheduled departure keeps current access until its effective instant. The server uses an inclusive start and exclusive end, and requires a currently eligible administrator with an open-ended window before scheduling removal of the last one. Adjustments record the actor, original join time and a reason. Retained membership grants shared reads. Redemption cannot reactivate it.
-6. The client refetches on save and explicit refresh. Phase 07 Realtime events will invalidate scoped queries, with refresh and reconnect as fallbacks.
+6. The trip workspace uses a TanStack Query cache scoped to the current identity and trip. Local mutations and manual refresh invalidate its queries. Private Supabase Broadcast messages invalidate the affected workspace, ledger, report, invitations or activity queries. Catch-up reads run after subscription or reconnection. A disconnected subscription leaves manual refresh available.
+
+## Realtime collaboration
+
+The approved Phase 07A migration emits one notification from the audit entry created by each supported transaction. A private topic receives only the action and actor membership ID. The receive policy checks the topic, extension and existing retained membership rules. Clients have no send policy. The activity RPC returns at most eight action names and timestamps for a trip the caller can read. It omits audit details, invitations and Auth metadata. [Supabase Realtime Authorization](https://supabase.com/docs/guides/realtime/authorization)
+
+The UI batches bursts and reads complete snapshots from the existing financial RPCs. Broadcast carries no balances or expense rows. Settings and participation drafts keep their starting versions, which lets the server reject concurrent writes. A stale draft stays visible with an explicit reload option. Expense and itinerary drafts retain their existing version guards.
+
+Stop attendance uses a versioned pair of member and stop IDs with two same-trip foreign keys. Members can read retained choices, and the write RPC takes the trip lock, checks the active actor, open trip, current stop and expected version, and records a private activity event. Attendance updates invalidate attendance and activity. The expense form uses these choices as an explicit suggestion, while the ledger RPC continues to authorize participation from effective timestamps.
 
 ## Itinerary transaction and history
 
 `read_trip_route` returns the trip revision and ordered live stops and legs in one RLS-filtered snapshot. The editor starts from that revision. It retains modes by directed stop pair and requires an explicit choice for each new connection. Saving sends one ordered plan with a request ID. `save_trip_route` locks the trip, checks eligibility, version and timezone, and commits stops, legs, revision and audit together. It validates exactly one leg per adjacent pair, chronological times and trip date bounds. The same request can be replayed safely. A stale editor offers an explicit reload.
 
 Removed stops and obsolete legs retain their rows and leave the active timeline. Matching directed legs keep their identity and mode unless edited. If a mode change affects an expense-linked leg, the original mode stays on the archived leg and the active leg receives a new ID. Places or coordinates on expense-linked stops are protected from repurposing. Phase 05 can follow the retained same-trip foreign keys to render history, while new route selections can use the live snapshot. The ordered route and its optional coordinates will feed Phase 07 mapping.
+
+Phase 07C accepts optional endpoint coordinates in the existing atomic trip creation RPC. The stop editor uses the existing route save and retains its identity and version checks. Explicit autocomplete selection supplies coordinates. The map loads on demand and plots only saved positions with valid coordinates. Schematic lines cover consecutive mapped stops. The timeline and external destination links stay available for unresolved stops.
 
 ## Financial and scheduling rules
 

@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { settlementPlan } from '../../src/lib/settlement'
+import { budgetProgress } from '../../src/features/expenses/budget'
 
 const people = Array.from({ length: 5 }, () => randomUUID())
 const details = { name: 'Rajasthan', origin: 'Delhi', destination: 'Udaipur', currency: 'INR', timezone: 'Asia/Kolkata',
@@ -60,7 +61,7 @@ const ledger = (trip: string, actor = 0, filter: object | null = {}) =>
 type Report = {
   name: string; total_minor: string; expense_count: string; fixed_minor: string; baseline_transfers: number
   report_final: boolean; reconciled: boolean; closed_at: string | null; algorithm_version: number
-  members: { id:string; net_minor:string; status:string }[]
+  members: { id:string; name:string; net_minor:string; status:string }[]
   days: { day: string; amount_minor: string }[]
   categories: { category: string; amount_minor: string }[]
   locations: { kind: string; label: string; archived: boolean; amount_minor: string }[]
@@ -77,14 +78,121 @@ function assertReconciles(book: Ledger) {
   for (const expense of book.expenses) expect(sum(expense.shares.map(s=>s.amount_minor))).toBe(BigInt(expense.amount_minor))
 }
 
+it('provisions an isolated, editable evaluator demo with the official Rajasthan finances', async () => {
+  const open = (actor:number|null, fresh=false, request=randomUUID()) =>
+    as<string>(actor,'select public.open_evaluator_demo($1,$2) value',[request,fresh])
+  await expect(open(null)).rejects.toMatchObject({code:'42501'})
+  const [trip,resume]=await Promise.all([open(0),open(0)])
+  expect(resume).toBe(trip)
+  const other=await open(1)
+  expect(other).not.toBe(trip)
+  expect(await report(trip,1)).toBeNull()
+  expect(await as(1,'select public.read_trip_route($1) value',[trip])).toBeNull()
+  await expect(close(trip,1)).rejects.toMatchObject({code:'42501'})
+  await expect(as(0,'select public.create_trip_invite($1,$2,24,1) value',[trip,randomUUID()])).rejects.toMatchObject({code:'22023'})
+  const route=await as<{trip:{is_demo:boolean;budget_minor:number};stops:{
+    place_name:string;stay_minutes:number;latitude:number;longitude:number
+  }[]}>(0,
+    'select public.read_trip_route($1) value',[trip])
+  expect(route.trip).toMatchObject({is_demo:true,budget_minor:1500000})
+  expect(route.stops.map(stop=>stop.place_name)).toEqual(['Delhi','Jaipur','Ajmer','Pushkar','Udaipur'])
+  expect(route.stops.map(stop=>[stop.latitude,stop.longitude])).toEqual([
+    [28.6139,77.209], [26.9124,75.7873], [26.4499,74.6399], [26.4899,74.5511], [24.5854,73.7125],
+  ])
+  expect(route.stops.every(stop=>stop.stay_minutes===120)).toBe(true)
+  const roster=(await db.query<{id:string;demo_name:string;email:null|string;banned:boolean;example:boolean;join_day:number;effective_day:number}>(
+    `select m.id,m.demo_name,u.email,u.banned_until > clock_timestamp() as banned,
+      u.raw_app_meta_data->>'tripsplit_example'='true' as example,
+      timezone(t.timezone,m.joined_at)::date - t.start_date + 1 as join_day,
+      timezone(t.timezone,m.effective_from)::date - t.start_date + 1 as effective_day
+      from public.trip_members m join auth.users u on u.id=m.user_id
+      join public.trips t on t.id=m.trip_id where m.trip_id=$1 order by demo_name`,[trip])).rows
+  expect(roster.filter(person=>person.example).map(person=>[person.demo_name,person.email,person.banned]))
+    .toEqual([['Karan',null,true],['Neha',null,true],['Riya',null,true]])
+  expect(roster.find(person=>person.demo_name==='Neha')).toMatchObject({join_day:4,effective_day:4})
+  const neha=roster.find(person=>person.demo_name==='Neha')!.id
+  const aman=roster.find(person=>person.demo_name==='Aman')!.id
+  const financials=await report(trip)
+  const names=new Map(roster.map(person=>[person.id,person.demo_name]))
+  expect(financials).toMatchObject({total_minor:'1260000',fixed_minor:'900000',expense_count:'3',reconciled:true})
+  expect(Object.fromEntries(financials.members.map(member=>[member.name,member.net_minor])))
+    .toEqual({Aman:'490000',Riya:'-170000',Karan:'-290000',Neha:'-30000'})
+  const planResult=settlementPlan(financials.members)
+  expect(planResult.transfers.map(transfer=>[names.get(transfer.from),names.get(transfer.to),transfer.amount]).sort())
+    .toEqual([['Karan','Aman',290000n],['Neha','Aman',30000n],['Riya','Aman',170000n]])
+  const book=await ledger(trip)
+  expect(book.expenses.filter(expense=>expense.title!=='Scooter rental').every(expense=>expense.shares.every(share=>share.member_id!==neha))).toBe(true)
+  expect(book.expenses.find(expense=>expense.title==='Hotel booking')?.shares.every(share=>share.is_committed)).toBe(true)
+  assertReconciles(book)
+  const extra=await write(trip,plan(aman,[aman,neha],{amount_minor:'40001',occurred_at:new Date().toISOString()}))
+  expect((await ledger(trip)).total_minor).toBe('1300001')
+  await write(trip,null,0,extra)
+  await close(trip)
+  const closed=await report(trip)
+  expect(closed).toMatchObject({report_final:true,total_minor:'1260000'})
+  await expect(write(trip,plan(aman,[aman],{occurred_at:new Date().toISOString()}))).rejects.toMatchObject({code:'42501'})
+  expect(await report(trip)).toEqual(closed)
+  const request=randomUUID()
+  const fresh=await open(0,true,request)
+  expect(fresh).not.toBe(trip)
+  expect(await open(0,true,request)).toBe(fresh)
+  await expect(open(0,true)).rejects.toMatchObject({code:'54000'})
+}, 15000)
+
+it('persists a member’s ₹400.01 equal split and authorizes only the trip’s private updates and activity', async () => {
+  const {trip,roster:[admin,member]}=await fixture()
+  const topic='trip:'+trip
+  const readActivity=(actor:number|null)=>as<{action:string}[]>(actor,'select public.read_trip_activity($1) value',[trip])
+  const messages=(actor:number, receiptTopic=topic)=>db.transaction(async tx=>{
+    await tx.exec('set local role authenticated')
+    await tx.query("select set_config('request.jwt.claim.sub',$1,true),set_config('realtime.topic',$2,true)",[people[actor],receiptTopic])
+    return (await tx.query<{payload:{action:string}}>(
+      "select event,payload,private from realtime.messages where topic=$1 order by payload->>'action'",[topic])).rows
+  })
+  const expense=await write(trip,plan(member!,[admin!,member!],{amount_minor:'40001'}),1)
+  const book=await ledger(trip)
+  expect(book.expenses[0]?.shares.map(share=>share.amount_minor).sort()).toEqual(['20000','20001'])
+  expect(book.total_minor).toBe('40001')
+  expect(budgetProgress(40001,book.total_minor)?.status).toBe('Budget reached')
+  assertReconciles(book)
+  expect(settlementPlan((await report(trip)).members).transfers).toHaveLength(1)
+  expect(await messages(0)).toContainEqual({event:'trip_updated',payload:{action:'expense_created',actor:member},private:true})
+  expect(await messages(1)).toContainEqual({event:'trip_updated',payload:{action:'expense_created',actor:member},private:true})
+  expect(await messages(4)).toEqual([])
+  expect(await messages(0,'trip:bad-id')).toEqual([])
+  expect(await readActivity(4)).toEqual([])
+  await expect(readActivity(null)).rejects.toMatchObject({code:'42501'})
+  expect(await readActivity(1)).toContainEqual({id:expect.any(String),action:'expense_created',created_at:expect.any(String)})
+  await expect(as(1,"insert into realtime.messages values ($1,'broadcast','trip_updated','{}',true) returning event value",[topic]))
+    .rejects.toMatchObject({code:'42501'})
+  const edited=await write(trip,plan(member!,[admin!,member!],{amount_minor:'40002'}),1,expense)
+  expect(budgetProgress(40001,(await ledger(trip)).total_minor)?.overspent).toBe(1n)
+  await expect(write(trip,null,1,expense)).rejects.toMatchObject({code:'40001'})
+  await write(trip,null,1,edited)
+  expect((await ledger(trip)).total_minor).toBe('0')
+  expect(budgetProgress(40001,(await ledger(trip)).total_minor)?.remaining).toBe(40001n)
+  await close(trip)
+  expect(await report(trip,1)).toMatchObject({report_final:true,reconciled:true,total_minor:'0'})
+  expect((await messages(1)).map(row=>row.payload.action))
+    .toEqual(['expense_created','expense_updated','expense_voided','participation_changed','trip_closed'])
+})
+
 it('preserves the official Rajasthan bookings and balances across a late join', async () => {
   const { trip, roster: [aman,riya,karan,neha] } = await fixture()
   const initial = [aman!,riya!,karan!]
   const hotel = await write(trip,{ ...plan(aman!,initial,{amount_minor:'900000',occurred_at:'2026-12-02T10:00:00Z',is_fixed:true}),title:'Hotel booking',category:'stay' })
-  await write(trip,plan(riya!,initial,{amount_minor:'240000'}),1)
+  const dinnerExpense = await write(trip,plan(riya!,initial,{amount_minor:'240000'}),1)
+  const openingStop = (await db.query<{id:string}>('select id from public.route_stops where trip_id=$1 and position=0',[trip])).rows[0]!.id
+  const before = (await ledger(trip)).expenses
+  await as(0,'select public.set_stop_attendance($1,$2,$3,0,$4) value',[trip,openingStop,neha,'attending'])
+  await as(0,'select public.set_stop_attendance($1,$2,$3,0,$4) value',[trip,openingStop,riya,'skipping'])
   await write(trip,{ ...plan(karan!,[...initial,neha!],{amount_minor:'120000',occurred_at:joined}),title:'Scooter rental',category:'transport' },2)
   const book = await ledger(trip,1)
   expect(book.total_minor).toBe('1260000')
+  expect(budgetProgress(1500000,book.total_minor)).toMatchObject({remaining:240000n,percent:'84.0%',status:'Approaching budget'})
+  for (const id of [hotel.id,dinnerExpense.id]) {
+    expect(book.expenses.find(expense=>expense.id===id)?.shares).toEqual(before.find(expense=>expense.id===id)?.shares)
+  }
   expect(book.expenses.find(e=>e.id===hotel.id)?.shares.every(s=>s.is_committed)).toBe(true)
   expect(book.expenses.filter(e=>e.title!=='Scooter rental').every(e=>e.shares.every(s=>s.member_id!==neha))).toBe(true)
   expect([aman,riya,karan,neha].map(id=>book.balances.find(b=>b.member_id===id)).map(b=>[b?.paid_minor,b?.share_minor,b?.net_minor]))

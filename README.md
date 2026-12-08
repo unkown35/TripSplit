@@ -1,71 +1,53 @@
 # TripSplit
 
-**Travel together. Settle smarter.** TripSplit is a group travel workspace for planning multi-stop itineraries, tracking shared costs as participation changes, and settling balances.
+**Travel together. Settle smarter.**
 
-**Phase 06 is verified on hosted Supabase.** Create a trip, invite travellers, and use **Itinerary** and **Expenses** to keep a shared plan and ledger. **Analytics** shows where the money went, and **Settlement** gives copyable payment instructions. An active admin can finalize the financial report from **Trip settings**.
+Group trips change along the way. TripSplit keeps the route, who took part, and who owes what in one workspace, even when people join late, leave early, or skip a stop.
 
-**TripSplit is live.** The production site opens without a Vercel account. Trip workspaces require TripSplit sign-in, and guest sign-up uses Cloudflare Turnstile. [Open TripSplit](https://tripsplit-sigma-henna.vercel.app) · [Public source repository](https://github.com/unkown35/TripSplit) · [Deployment runbook](docs/DEPLOYMENT.md)
+[Open TripSplit](https://tripsplit-sigma-henna.vercel.app) · [Public source](https://github.com/unkown35/TripSplit) · [Test evidence](docs/TEST_REPORT.md)
 
-## Run on Windows
+## Try it
 
-Use Node.js 22.13 or later in the 22.x range, or Node.js 24 or later. Use npm 10 or later. This phase was verified with Node.js 24.14.0 and npm 11.9.0.
+On the public site, select **Explore demo**, continue as a guest and complete Turnstile. Keep the same browser profile to resume your guest session. To try collaboration, create an ordinary trip and redeem its invitation from a second browser profile.
+
+The editable Rajasthan demo is private. You play Aman alongside three example travellers. The five stops and ₹12,600 ledger illustrate how Neha's Day 4 arrival affects her expenses. Open **Settlement** to see three proposed transfers totaling ₹4,900. [Evaluator walkthrough](docs/SUBMISSION.md)
+
+![TripSplit public landing page with the Explore demo action and a Rajasthan-inspired road photograph](docs/screenshots/production-landing.webp)
+
+The map screenshot uses the saved Rajasthan coordinates with real tiles in a local fixture. [Public mobile landing page](docs/screenshots/production-mobile.webp) · [Rajasthan map](docs/screenshots/rajasthan-map-local.webp)
+
+## Features
+
+- **TripFlex** manages ordered stops, travel modes, schedules, notes, participation, attendance and budgets. The on-demand OpenStreetMap basemap needs no key. Place a pin while editing to confirm coordinates, or enter the place name manually. Color-coded lines are schematic and Google Maps links provide external navigation. Geoapify tiles and suggestions are optional.
+- **FairSplit** uses participation at the expense timestamp to suggest shares. Fixed bookings preserve their committed participants. Admins can override eligibility with an audited reason. Equal splits distribute leftover minor units in stable member-ID order. Exact splits must add up to the total. Stored historical shares survive later membership changes.
+- **SettleIQ** reconciles balances, spending charts and settlements in integer minor units. It finds a minimum-transfer plan for up to 16 nonzero balances and uses a deterministic heuristic for larger groups. Proposed transfers are payment instructions only. Closing a trip preserves its final report and prevents financial edits.
+- **Collaboration** uses Supabase Auth, PostgreSQL row-level security and transactional RPCs for membership, invitations and shared data. Private Supabase Realtime notices refresh trip data and support the activity feed. Public two-browser synchronization remains an acceptance check.
+
+## Run locally
+
+Use Node.js 22.13 or later within 22.x, or 24 or later, with npm 10 or later.
 
 ```powershell
 npm.cmd ci
+Copy-Item .env.example .env.local
 npm.cmd run dev -- --port 5173 --strictPort
 ```
 
-Open `http://localhost:5173`. For sign-in, put your project URL and browser-safe publishable key into the ignored `.env.local`, using [`.env.example`](.env.example) as a template. Set `VITE_TURNSTILE_SITE_KEY` when the backend requires CAPTCHA. Restart Vite after changing these settings. Public pages can load without Auth configuration.
+Open `http://localhost:5173`. Use your development project's browser-safe Supabase URL and publishable key. Set its Turnstile site key if that backend enforces CAPTCHA. `VITE_GEOAPIFY_API_KEY` is optional. Keep service keys and Turnstile secrets in the backend's secure settings. [Environment example](.env.example) · [Deployment and migration runbook](docs/DEPLOYMENT.md)
 
 ```powershell
 npm.cmd run lint
-npm.cmd run typecheck
-npm.cmd test
+npm.cmd test -- --maxWorkers=2
 npm.cmd run test:db
-npm.cmd run db:types
 npm.cmd run build
-npm.cmd run preview
 ```
 
-The database tests apply the real migration to disposable PostgreSQL in PGlite with a local stand-in for Supabase's roles and `auth.uid()`. `db:types` regenerates checked-in types from that local catalog. These commands require neither Docker nor a connection to the hosted database.
+The build includes strict type checking. Database tests run the migrations in disposable PostgreSQL with PGlite and stand-ins for Supabase's Auth roles. The hosted project has all reviewed migrations through `20261208140000`. Follow the runbook for a migration dry run, approval and hosted verification.
 
-## Supabase Auth setup
+## Architecture and verification
 
-The hosted Site URL is `https://tripsplit-sigma-henna.vercel.app`. Its exact HTTPS `/auth` callback, the protected Preview callback, and `http://localhost:5173/auth` and `http://127.0.0.1:5173/auth` are allowed. Hosted email registration requires confirmation. [Supabase redirect setup](https://supabase.com/docs/guides/auth/redirect-urls)
+React, TypeScript, Vite and Tailwind render the app. TanStack Query manages trip reads and refreshes. PostgreSQL enforces trip boundaries, write permissions, checked versions and financial invariants. Recharts renders spending charts, dnd-kit supports route ordering, and MapLibre loads on demand. [Architecture](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md)
 
-Hosted tests generated and redeemed a real signup confirmation token and exercised live login, profile setup, session persistence, and logout. Custom SMTP is unavailable, so external confirmation and recovery email delivery remain unverified. Supabase's default transport only sends to authorized team addresses. Evaluators can use guest sign-in without email. [Supabase email delivery limits](https://supabase.com/docs/guides/auth/auth-smtp)
+The latest local regression run passed **134 tests**. Lint, strict type checking and the build passed. The protected browser checklist verified genuine guest demo onboarding and street-level OpenStreetMap imagery. Hosted PostgreSQL verified both independent demo copies and the same reconciled ₹12,600 ledger in each. Production routing and CAPTCHA rejection passed. External email confirmation and recovery delivery remain unverified without custom SMTP. Guest access works without email. [Test report](docs/TEST_REPORT.md)
 
-Guest sign-in and Turnstile enforcement are enabled on the hosted TripSplit project. Keep the same browser profile to retain access. The sign-in, registration, and guest forms send a fresh Turnstile token when configured. Use a local or dedicated development backend for loopback CAPTCHA testing. [Anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous) · [CAPTCHA setup](https://supabase.com/docs/guides/auth/auth-captcha)
-
-## Remote migration workflow
-
-Versions `20261207110000`, `20261207152000`, `20261207161000`, `20261207170000` and `20261207183000` are applied to the hosted TripSplit project. Use this workflow for future approved migrations. Complete CLI login in your own terminal and use secure official prompts for any required database authentication. Keep privileged credentials out of command arguments, files, logs and browser variables.
-
-```powershell
-npm.cmd exec --yes --package=supabase@3.5.0 -- supabase login
-npm.cmd exec --yes --package=supabase@3.5.0 -- supabase projects list
-npm.cmd exec --yes --package=supabase@3.5.0 -- supabase link --project-ref yimhxgpxxtfrzjicujiq
-npm.cmd exec --yes --package=supabase@3.5.0 -- supabase migration list --remote=yimhxgpxxtfrzjicujiq
-```
-
-Confirm the project reference is `yimhxgpxxtfrzjicujiq` and that the migration history matches this checkout. Inspect the objects affected by the next migration for conflicts. Review the SQL and verify that RLS and grants protect each new object. The Phase 03 migration is preserved as [the trip workspace migration](supabase/migrations/20261207152000_phase03_trip_workspace.sql).
-
-```powershell
-npm.cmd exec --yes --package=supabase@3.5.0 -- supabase db push --remote=yimhxgpxxtfrzjicujiq --skip-vault --dry-run
-```
-
-After the owner approves the reviewed dry-run, run the same command without `--dry-run` and use the CLI confirmation. Then rerun `migration list`, inspect the tables, constraints, RLS, grants and function permissions in PostgreSQL, and verify authorization with separate ordinary authenticated accounts. Refresh TypeScript types with `supabase gen types typescript --remote=yimhxgpxxtfrzjicujiq --schema public` using the same CLI invocation. [Supabase CLI migration reference](https://supabase.com/docs/reference/cli/supabase-db-push)
-
-With dashboard-only access, the owner can review the same schema objects and migration history in SQL Editor. Rehearse the additive script in a transaction ending with `rollback`, then apply the original script only after approval. Check `pg_class.relrowsecurity`, `pg_constraint`, `pg_policies`, table and column grants, and `has_function_privilege` for `anon` and `authenticated`. SQL Editor does not record the CLI migration version. Reconcile migration history through the official CLI after verifying that the exact migration was applied, before any later CLI push.
-
-## Stack and project docs
-
-React, strict TypeScript, Vite, Tailwind CSS, React Router, Supabase JS/Auth, PostgreSQL, dnd-kit, Recharts, Lucide, Inter and Plus Jakarta Sans via Fontsource, ESLint, Vitest, Testing Library, and PGlite. See the manifest and lockfile for package versions. Codex generated the source, SQL, configuration and tests. The landing photo was created with OpenAI image generation.
-
-- [Product specification](docs/PRODUCT_SPEC.md)
-- [Architecture and planned late-joiner and settlement rules](docs/ARCHITECTURE.md)
-- [Requirements and completion status](docs/REQUIREMENTS.md)
-- [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
-- [Architecture decisions](docs/DECISIONS.md)
-- [Test evidence](docs/TEST_REPORT.md)
-- [Prompt and asset provenance](docs/PROMPT_LOG.md)
+Codex assisted development of the original code, tests and configuration. OpenAI image generation created the landing photograph. Inter and Plus Jakarta Sans use the SIL Open Font License 1.1. The build generates frontend dependency notices in `dist/licenses/frontend.md`. [Development and asset provenance](docs/PROMPT_LOG.md) · [Attributions](docs/DEPLOYMENT.md#assets-and-dependencies)

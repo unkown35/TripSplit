@@ -161,6 +161,7 @@ export default function AnalyticsPage() {
   if (response.status==='error') return <ReportPending message={response.message} retry={refresh} />
   const report=response.data
   if (!report) return <ReportPending message="Analytics will be available after the database update." retry={refresh} />
+  if (trip.status === 'closed' && !report.report_final) return <ReportPending retry={refresh} />
   const viewer=report.members.find(person=>person.id===viewerId)
   return <>
     <ReportHeader report={report} title={report.report_final?'Final financial report':'Financial analytics'}>

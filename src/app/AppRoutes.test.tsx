@@ -1,12 +1,18 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from './AppRoutes'
+
+function CurrentPath() {
+  const location = useLocation()
+  return <div hidden data-testid="current-path">{location.pathname + location.search}</div>
+}
 
 function openPage(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AppRoutes authBackend={null} />
+      <CurrentPath />
     </MemoryRouter>,
   )
 }
@@ -22,28 +28,19 @@ describe('TripSplit foundation', () => {
     expect(screen.getByAltText(/winding road/i)).toBeTruthy()
   })
 
-  it('routes the accepted landing CTA through the private workspace guard', async () => {
+  it('routes the demo CTA through the private workspace guard', async () => {
     openPage('/')
-
-    fireEvent.click(screen.getByRole('link', { name: 'Explore the workspace' }))
+    expect(screen.getByRole('link', { name: 'Create a trip' }).getAttribute('href')).toBe('/trips/new')
+    expect(screen.getByRole('link', { name: 'Join a trip' }).getAttribute('href')).toBe('/join')
+    fireEvent.click(screen.getByRole('link', { name: 'Explore demo' }))
     expect(await screen.findByRole('heading', { name: 'Sign in to TripSplit', level: 1 })).toBeTruthy()
     expect(document.activeElement).toBe(screen.getByRole('main'))
   })
 
-  it.each([
-    ['/trips/preview', 'Trip overview'],
-    ['/trips/preview/itinerary', 'Itinerary'],
-    ['/trips/preview/expenses', 'Expenses'],
-    ['/trips/preview/members', 'Members'],
-    ['/trips/preview/analytics', 'Analytics'],
-    ['/trips/preview/settlement', 'Settlement'],
-    ['/trips/preview/settings', 'Trip settings'],
-  ])('labels the direct route %s as planned', (path, title) => {
-    openPage(path)
-
-    expect(screen.getByRole('heading', { name: title, level: 1 })).toBeTruthy()
-    expect(screen.getByText(/Planned for Phase 0[2-6]/)).toBeTruthy()
-    expect(screen.getByText(/unavailable in the current preview/)).toBeTruthy()
+  it('redirects the old preview link to the private demo sign-in', async () => {
+    openPage('/trips/preview/itinerary')
+    expect(await screen.findByRole('heading', { name: 'Sign in to TripSplit' })).toBeTruthy()
+    expect(screen.getByTestId('current-path').textContent).toBe('/auth?returnTo=%2Ftrips%2Fdemo')
   })
 
   it('offers a working way home from an unknown nested route', () => {

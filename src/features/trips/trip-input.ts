@@ -54,7 +54,12 @@ export function creationDetails(form: FormData) {
   if ([origin, destination].some(place => !place || place.length > 180 || /\p{Cc}/u.test(place)) || !Object.hasOwn(modes, mode)) {
     throw new Error('Enter an origin, destination, and travel mode.')
   }
-  return { ...tripDetails(form), origin, destination, mode }
+  const originCoordinates = value(form, 'origin_coordinates')
+  const destinationCoordinates = value(form, 'destination_coordinates')
+  return { ...tripDetails(form), origin, destination, mode,
+    ...(originCoordinates && { origin_coordinates: JSON.parse(originCoordinates) as { latitude: number; longitude: number } }),
+    ...(destinationCoordinates && { destination_coordinates: JSON.parse(destinationCoordinates) as { latitude: number; longitude: number } }),
+  }
 }
 
 const zonedParts = (time: Date, zone: string) => {

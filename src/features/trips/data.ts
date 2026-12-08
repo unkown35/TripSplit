@@ -12,6 +12,10 @@ type RouteSnapshot = { trip: Trip; stops: Stop[]; legs: Leg[] }
 export type Invite = Pick<Tables['trip_invites']['Row'], 'id' | 'created_at' | 'expires_at' | 'revoked_at' | 'use_count' | 'max_uses'>
 export type NewInvite = { id: string; token?: string; code?: string; expires_at?: string }
 
+export class TripUnavailableError extends Error {
+  constructor() { super('That trip is unavailable.') }
+}
+
 export function tripClient() {
   if (!supabase) throw new Error('The trip service is unavailable. Check the Supabase configuration.')
   return supabase
@@ -26,7 +30,7 @@ export function result<T>(response: { data: T | null; error: { code?: string; me
     throw new Error(missing ? 'This feature is awaiting its database update.'
       : safe || currency ? message : 'TripSplit couldn’t complete that request. Check your connection and try again.')
   }
-  if (response.data === null) throw new Error('That trip is unavailable.')
+  if (response.data === null) throw new TripUnavailableError()
   return response.data
 }
 
@@ -86,7 +90,7 @@ export async function loadTrip(id: string) {
   const names = new Map(profiles.map(profile => [profile.id, profile.display_name]))
   return {
     ...route,
-    members: memberships.map(person => ({ ...person, displayName: names.get(person.user_id) ?? 'Traveller' })),
+    members: memberships.map(person => ({ ...person, displayName: person.demo_name ?? names.get(person.user_id) ?? 'Traveller' })),
   }
 }
 export type TripView = Awaited<ReturnType<typeof loadTrip>>

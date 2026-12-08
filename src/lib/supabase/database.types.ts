@@ -309,6 +309,45 @@ export type Database = {
           },
         ]
       }
+      stop_attendance: {
+        Row: {
+          trip_id: string
+          stop_id: string
+          member_id: string
+          preference: string
+          version: number
+        }
+        Insert: {
+          trip_id: string
+          stop_id: string
+          member_id: string
+          preference: string
+          version?: number
+        }
+        Update: {
+          trip_id?: string
+          stop_id?: string
+          member_id?: string
+          preference?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stop_attendance_trip_id_member_id_fkey"
+            columns: ["trip_id","member_id"]
+            isOneToOne: false
+            referencedRelation: "trip_members"
+            referencedColumns: ["trip_id","id"]
+          },
+          {
+            foreignKeyName: "stop_attendance_trip_id_stop_id_fkey"
+            columns: ["trip_id","stop_id"]
+            isOneToOne: false
+            referencedRelation: "route_stops"
+            referencedColumns: ["trip_id","id"]
+          },
+        ]
+      }
       trip_invites: {
         Row: {
           id: string
@@ -377,6 +416,7 @@ export type Database = {
           effective_adjustment_reason: string | null
           version: number
           updated_at: string
+          demo_name: string | null
         }
         Insert: {
           id?: string
@@ -391,6 +431,7 @@ export type Database = {
           effective_adjustment_reason?: string | null
           version?: number
           updated_at?: string
+          demo_name?: string | null
         }
         Update: {
           id?: string
@@ -405,6 +446,7 @@ export type Database = {
           effective_adjustment_reason?: string | null
           version?: number
           updated_at?: string
+          demo_name?: string | null
         }
         Relationships: [
           {
@@ -534,6 +576,14 @@ export type Database = {
         Args: { p_trip: string | null }
         Returns: Json
       }
+      open_evaluator_demo: {
+        Args: { p_request: string | null; p_fresh: boolean | null }
+        Returns: string
+      }
+      read_trip_activity: {
+        Args: { p_trip: string | null }
+        Returns: Json
+      }
       read_trip_financials: {
         Args: { p_trip: string | null }
         Returns: Json
@@ -556,6 +606,10 @@ export type Database = {
       }
       save_trip_route: {
         Args: { p_trip: string | null; p_version: number | null; p_request: string | null; p_plan: Json | null }
+        Returns: number
+      }
+      set_stop_attendance: {
+        Args: { p_trip: string | null; p_stop: string | null; p_member: string | null; p_version: number | null; p_preference: string | null }
         Returns: number
       }
       update_trip: {

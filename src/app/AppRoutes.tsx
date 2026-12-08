@@ -4,10 +4,10 @@ import { SiteLayout } from '../components/layout/SiteLayout'
 import { AccountPage } from '../features/auth/AccountPage'
 import { AuthPage } from '../features/auth/AuthPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
+import { authPath } from '../features/auth/auth-input'
 import type { AuthBackend } from '../features/auth/auth-context'
 import { LandingPage } from '../features/landing/LandingPage'
-import { PlannedPage } from '../features/workspace/PlannedPage'
-import { tripOverview, tripScreens } from '../features/workspace/screens'
+import { tripScreens } from '../features/workspace/screens'
 import { NotFoundPage } from './NotFoundPage'
 
 const AuthLayout = lazy(() => import('../features/auth/AuthLayout'))
@@ -22,13 +22,7 @@ const TripMembers = lazy(async () => ({ default: (await import('../features/trip
 const TripSettings = lazy(async () => ({ default: (await import('../features/trips/TripWorkspace')).TripSettingsPage }))
 const TripAnalytics = lazy(() => import('../features/finances/AnalyticsPage'))
 const TripSettlement = lazy(() => import('../features/finances/SettlementPage'))
-
-const tripBoundaries = [
-  <Route key="overview" index element={<PlannedPage screen={tripOverview} />} />,
-  ...tripScreens.map((screen) => (
-    <Route key={screen.path} path={screen.path} element={<PlannedPage screen={screen} />} />
-  )),
-]
+const Demo = lazy(() => import('../features/trips/DemoPage'))
 
 export function AppRoutes({ authBackend }: { authBackend?: AuthBackend | null } = {}) {
   return (
@@ -39,7 +33,10 @@ export function AppRoutes({ authBackend }: { authBackend?: AuthBackend | null } 
         <Route path="workspace/trips" element={<Navigate replace to="/trips" />} />
         <Route path="workspace/trips/new" element={<Navigate replace to="/trips/new" />} />
         <Route path="workspace/join" element={<Navigate replace to="/join" />} />
-        <Route path="trips/preview">{tripBoundaries}</Route>
+        <Route path="trips/preview">
+          <Route index element={<Navigate replace to={authPath('/trips/demo')} />} />
+          {tripScreens.map(({ path }) => <Route key={path} path={path} element={<Navigate replace to={authPath('/trips/demo')} />} />)}
+        </Route>
         <Route element={
           <Suspense fallback={<div className="container-page auth-shell"><p role="status">Checking your session…</p></div>}>
             <AuthLayout backend={authBackend} />
@@ -50,6 +47,7 @@ export function AppRoutes({ authBackend }: { authBackend?: AuthBackend | null } 
             <Route path="account" element={<AccountPage />} />
             <Route path="trips" element={<MyTrips />} />
             <Route path="trips/new" element={<CreateTrip />} />
+            <Route path="trips/demo" element={<Demo />} />
             <Route path="join" element={<JoinTrip />} />
             <Route path="join/:inviteToken" element={<JoinTrip />} />
             <Route path="trips/:tripId" element={<TripWorkspace />}>

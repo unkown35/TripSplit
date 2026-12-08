@@ -11,6 +11,7 @@ export default function SettlementPage() {
   if (!response) return <ReportPending retry={refresh} />
   if (response.status==='error') return <ReportPending message={response.message} retry={refresh} />
   if (!response.data) return <ReportPending message="Settlement will be available after the database update." retry={refresh} />
+  if (trip.status === 'closed' && !response.data.report_final) return <ReportPending retry={refresh} />
   return <>
     <ReportHeader report={response.data} title="SettleIQ">
       <ActionLink to={`/trips/${trip.id}/analytics`} variant="secondary">{response.data.report_final?'Final financial report':'View analytics'}</ActionLink>

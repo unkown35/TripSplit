@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import type { Category } from '../expenses/ledger'
 import { result, tripClient } from '../trips/data'
 import type { Currency, Mode } from '../trips/data'
-import { useTripRead } from '../trips/requests'
+import { useTripQuery } from '../trips/trip-queries'
 
 type Amount = {amount_minor: string}
 export type ReportMember = {
@@ -23,7 +23,7 @@ export function useFinancialReport(trip: string) {
     const response=await tripClient().rpc('read_trip_financials',{p_trip:trip})
     return response.error?.code==='PGRST202' ? null : result(response) as FinancialReport
   },[trip])
-  return useTripRead(read)
+  return useTripQuery(trip, 'report', read)
 }
 
 export function moveDate(day:string, diff:number) {

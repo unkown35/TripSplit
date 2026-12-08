@@ -58,3 +58,25 @@ The five-page challenge brief confirms the nine mandatory edge cases and the Raj
 | --- | --- |
 | Freeze report inputs and pin the settlement version | An administrator can request closure. The server alone calculates and stores the validated snapshot. A versioned deterministic solver reconstructs the same transfers from that snapshot after refresh or a profile rename. |
 | Count distinct directed expense obligations before netting | This gives the reduction comparison a reproducible baseline. Repeated debts in the same direction combine, and zero or self-shares are excluded. |
+
+## Phase 07B
+
+| Decision | Rationale |
+| --- | --- |
+| Store a versioned choice per stop and traveller | Stable stop IDs preserve choices across reordering and archival. Only active users can edit their own choices or, as trip admins, the group's. |
+| Apply attendance suggestions only on request | Missing or undecided choices preserve the user's selection. Stop advice applies to eligible travellers on ordinary stop-linked expenses. Transport and fixed bookings keep their date-based and explicit selections. |
+| Mark budgets approaching at 80% of plan | Compute the threshold and overspend in integer minor units from the ledger total. A zero budget has an amount but no percentage. Budget status is informational. |
+
+## Phase 08
+
+| Decision | Rationale |
+| --- | --- |
+| Use a real evaluator as the sole admin of each demo | The signed-in evaluator is Aman within their demo. Three banned, credential-free example traveller references let the normal ledger and RLS work. Invitations are disabled for demo trips. |
+| Resume the latest copy by default and cap fresh copies | Limit each account to two demos and the project to 500. Request IDs serialize retries, and the ordinary trip quota still applies. New copies leave the previous trip and report intact. |
+
+## Phase 09A
+
+| Decision | Rationale |
+| --- | --- |
+| Use OpenStreetMap standard raster tiles for the key-free basemap | OpenFreeMap's public service requires an integrator aged 18 or older. The OpenStreetMap Foundation permits ordinary interactive use without a key. Load tiles on demand, keep visible attribution, respect browser caching, and send only the app origin in tile referrals. Keep Geoapify for optional tiles and place suggestions. [OpenFreeMap terms](https://openfreemap.org/tos/) · [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/) |
+| Confirm map pins before applying them to a form | A pin updates only the draft coordinates. The existing form submission and transactional RPC save the name and coordinates together. |

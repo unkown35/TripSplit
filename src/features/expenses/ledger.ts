@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import type { Database, Json } from '../../lib/supabase/database.types'
 import { result, tripClient } from '../trips/data'
 import type { Currency, Membership, Mode } from '../trips/data'
-import { useTripRead } from '../trips/requests'
+import { useTripQuery } from '../trips/trip-queries'
 
 type Tables = Database['public']['Tables']
 export type Category = Database['public']['Enums']['expense_category']
@@ -27,7 +27,7 @@ export function useTripLedger(trip: string, filter: Json) {
     const response = await tripClient().rpc('read_trip_ledger', { p_trip: trip, p_filter: filter })
     return response.error?.code === 'PGRST202' ? null : result(response) as Ledger
   }, [trip, filter])
-  return useTripRead(read)
+  return useTripQuery(trip, 'ledger', read, filter)
 }
 
 function instant(value: string) {

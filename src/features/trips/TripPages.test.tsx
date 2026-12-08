@@ -1,7 +1,10 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
 import { expect, it, vi } from 'vitest'
 import { CreateTripPage, JoinTripPage } from './TripPages'
+import { TripSettingsPage } from './TripWorkspace'
+import DemoPage from './DemoPage'
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }))
 vi.mock('./data', async importOriginal => ({
@@ -33,4 +36,41 @@ it('surfaces revoked or expired invitation errors and keeps the join form editab
   fireEvent.click(screen.getByRole('button', { name: 'Join trip' }))
   expect((await screen.findByRole('alert')).textContent).toContain('expired, revoked')
   expect(rpc).toHaveBeenCalledWith('redeem_trip_invite', { p_credential: '0123abcd4567ef89' })
+})
+
+it('keeps a settings draft and blocks a save against a newer server version', async () => {
+  rpc.mockResolvedValue({ data: [], error: null })
+  const client = new QueryClient()
+  const page = (name: string, version: number) =>
+    <QueryClientProvider client={client}><MemoryRouter><Routes>
+      <Route element={<Outlet context={{
+        trip: { id: 'trip', name, version, currency: 'INR', timezone: 'Asia/Kolkata',
+          start_date: '2026-12-08', end_date: '2026-12-09', budget_minor: null },
+        canManage: true, now: Date.now(), refresh: vi.fn(),
+      }} />}>
+        <Route index element={<TripSettingsPage />} />
+      </Route>
+    </Routes></MemoryRouter></QueryClientProvider>
+  const view = render(page('Original',1))
+  await screen.findByRole('heading',{name:'Invitations'})
+  fireEvent.change(screen.getByLabelText('Trip name'),{target:{value:'My unsaved name'}})
+  view.rerender(page('Remote name',2))
+  expect(screen.getByLabelText('Trip name')).toHaveProperty('value','My unsaved name')
+  expect(screen.getByRole('button',{name:'Save settings'})).toHaveProperty('disabled',true)
+  fireEvent.click(screen.getByRole('button',{name:'Reload settings fields'}))
+  expect(screen.getByLabelText('Trip name')).toHaveProperty('value','Remote name')
+  expect(screen.getByRole('button',{name:'Save settings'})).toHaveProperty('disabled',false)
+})
+
+it('opens the persistent evaluator copy only after an explicit request', async () => {
+  rpc.mockClear()
+  rpc.mockResolvedValueOnce({data:'demo-trip',error:null})
+  render(<MemoryRouter><Routes>
+    <Route index element={<DemoPage/>} />
+    <Route path="/trips/demo-trip" element={<h1>Demo workspace</h1>} />
+  </Routes></MemoryRouter>)
+  expect(rpc).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button',{name:'Open my demo'}))
+  expect(await screen.findByRole('heading',{name:'Demo workspace'})).toBeTruthy()
+  expect(rpc).toHaveBeenCalledWith('open_evaluator_demo',{p_fresh:false,p_request:expect.any(String)})
 })

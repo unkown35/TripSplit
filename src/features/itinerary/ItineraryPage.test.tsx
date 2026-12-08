@@ -24,15 +24,38 @@ const step = (name: string) => fireEvent.click(button(name))
 const field = (name: string, value: string) => fireEvent.change(screen.getByLabelText(name), { target: { value } })
 const ordered = () => within(screen.getByRole('list', { name: 'Route stops' })).getAllByRole('heading').map(item => item.textContent)
 
-function open(canEditRoute = true) {
+function open(canEditRoute = true, canManage = false) {
   const refresh = vi.fn()
   const onRouteSaved = vi.fn()
-  const context = { trip, stops, legs, canEditRoute, routeReady: true, refresh, onRouteSaved }
+  const context = { trip, stops, legs, canEditRoute, routeReady: true, refresh, onRouteSaved,
+    canManage, viewerId:'a', members:[{ id:'a',displayName:'Aman' },{ id:'b',displayName:'Riya' }],
+    attendance:{ response:{status:'ready', data:[
+      { stop_id:'Jaipur', member_id:'a', preference:'attending', version:1, stop:{place_name:'Jaipur',archived_at:null} },
+      { stop_id:'Old', member_id:'b', preference:'skipping', version:1, stop:{place_name:'Old station',archived_at:'2026-12-08'} },
+    ]}, refresh } }
   render(<MemoryRouter><Routes><Route element={<Outlet context={context} />}>
     <Route index element={<ItineraryPage />} />
   </Route></Routes></MemoryRouter>)
   return { refresh, onRouteSaved }
 }
+
+it('shows compact attendance on the itinerary and lets an admin manage a traveller’s preference', async () => {
+  const { refresh } = open(true,true)
+  expect(within(screen.getByRole('list',{name:'Route stops'})).getByText('1 attending · 0 skipping · 1 undecided or unspecified')).toBeTruthy()
+  expect(screen.getByText('Old station')).toBeTruthy()
+  fireEvent.click(screen.getByText('Stop attendance',{selector:'strong'}))
+  field('Itinerary stop','Jaipur')
+  field('Traveller to manage','b')
+  expect(screen.getByLabelText('Riya attendance')).toHaveProperty('value','')
+  field('Riya attendance','skipping')
+  rpc.mockResolvedValue({data:1,error:null})
+  step('Save attendance')
+  expect(await screen.findByText('Attendance saved.')).toBeTruthy()
+  expect(rpc).toHaveBeenCalledWith('set_stop_attendance',{
+    p_trip:'trip',p_stop:'Jaipur',p_member:'b',p_version:0,p_preference:'skipping',
+  })
+  expect(refresh).toHaveBeenCalledTimes(1)
+})
 
 it('requires both new modes after insertion and cancels without a request', async () => {
   open()

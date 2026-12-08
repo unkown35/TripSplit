@@ -108,6 +108,23 @@ describe('Turnstile Auth integration with a test widget and mocked backend', () 
   const usingWidget = () => vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '1x00000000000000000000AA')
   const complete = () => fireEvent.click(screen.getByRole('button', { name: 'Complete challenge' }))
 
+  it('opens demo guest onboarding with Turnstile and preserves the authorized return', async () => {
+    usingWidget()
+    const backend = mockAuth()
+    open('/trips/demo', backend)
+    await screen.findByRole('heading', { name: 'Continue as guest' })
+    fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'Demo guest' } })
+    const start = screen.getByRole('button', { name: 'Start guest session' })
+    expect(start).toHaveProperty('disabled', true)
+    complete()
+    fireEvent.click(start)
+    expect(await screen.findByRole('heading', { name: 'Explore Rajasthan Trip' })).toBeTruthy()
+    expect(screen.getByTestId('current-location').textContent).toBe('/trips/demo')
+    expect(backend.auth.signInAnonymously).toHaveBeenCalledExactlyOnceWith({
+      options: { data: { display_name: 'Demo guest' }, captchaToken: 'test-response' },
+    })
+  })
+
   it('requires a fresh guest token, recovers from expiry, and preserves the invitation return', async () => {
     usingWidget()
     const backend = mockAuth()

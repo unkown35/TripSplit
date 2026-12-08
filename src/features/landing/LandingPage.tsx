@@ -13,24 +13,24 @@ const pillars = [
   {
     label: 'Collaborate',
     title: 'Travel as a group',
-    description: 'Keep everyone on the same plan, even when people join partway through.',
+    description: 'Invite travellers to a shared itinerary and see who takes part at each stop.',
     icon: UsersRound,
   },
   {
     label: 'Track',
     title: 'Share costs fairly',
-    description: 'Record who paid and split each cost among the travellers it applies to.',
+    description: 'FairSplit uses participation dates and gives you an allocation preview before you save.',
     icon: ReceiptText,
   },
   {
     label: 'Settle',
     title: 'Know who owes whom',
-    description: 'See the group’s balances and get a clear plan for settling up.',
+    description: 'See spending against the budget and use SettleIQ to simplify who pays whom.',
     icon: Wallet,
   },
 ]
 
-const sampleStops = ['Delhi', 'Jaipur', 'Pushkar', 'Udaipur']
+const sampleStops = ['Delhi', 'Jaipur', 'Ajmer', 'Pushkar', 'Udaipur']
 
 export function LandingPage() {
   return (
@@ -49,14 +49,15 @@ export function LandingPage() {
             Keep the whole trip on track, even when plans change.
           </p>
           <div className="hero-actions">
-            <ActionLink to="/workspace">
-              Explore the workspace <ArrowUpRight aria-hidden="true" size={19} />
+            <ActionLink to="/trips/demo">
+              Explore demo <ArrowUpRight aria-hidden="true" size={19} />
             </ActionLink>
+            <ActionLink to="/trips/new" variant="secondary">Create a trip</ActionLink>
+            <ActionLink to="/join" variant="secondary">Join a trip</ActionLink>
             <ActionAnchor href="#how-it-works" variant="secondary">
               How it works <ArrowDown aria-hidden="true" size={17} />
             </ActionAnchor>
           </div>
-          <p className="hero-status"><span aria-hidden="true" /> Phase 01 · Workspace preview</p>
         </div>
         <figure className="hero-photo">
           <img
@@ -83,7 +84,7 @@ export function LandingPage() {
       <section className="pillars-section" id="how-it-works" aria-labelledby="pillars-heading">
         <div className="container-page">
           <SectionIntro id="pillars-heading" label="How it works" title="One trip. One place.">
-            From the first stop to the final split, here’s what TripSplit is building for your group.
+            Plan the route, track what the group spends, and settle from the same trip workspace.
           </SectionIntro>
           <ul className="pillar-grid" role="list">
             {pillars.map(({ label, title, description, icon: Icon }) => (

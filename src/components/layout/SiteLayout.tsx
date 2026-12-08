@@ -25,8 +25,8 @@ export function SiteLayout() {
           <Brand />
           <nav aria-label="Site navigation">
             <a className="header-text-link" href="/#how-it-works">How it works</a>
-            <ActionLink className="header-action" to="/workspace" variant="secondary">
-              Workspace <ArrowUpRight aria-hidden="true" size={16} />
+            <ActionLink className="header-action" to="/trips" variant="secondary">
+              My trips <ArrowUpRight aria-hidden="true" size={16} />
             </ActionLink>
           </nav>
         </div>

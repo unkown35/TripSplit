@@ -1,12 +1,12 @@
-# Early release runbook
+# Deployment runbook
 
 ## Current status
 
-**2026-12-08.** Production deployment `dpl_MUbmERt1opQSgWvC6dEJ4Mnc2tUh` serves application source `ba7ef43`. The owner approved public access after a fresh guest passed the real production Turnstile challenge and stayed signed in on refresh. Vercel **Standard Protection** allows public access to the canonical production domain. Preview and generated deployment URLs require Vercel sign-in. [Production](https://tripsplit-sigma-henna.vercel.app) · [Protected Preview](https://tripsplit-3db6vq9me-trip-split3.vercel.app/auth)
+**2026-12-08.** Approved production deployment `dpl_8Fxw6U26UVGS8mGrWPkk6fRi8Cru` serves application source `f23cfc2`. Vercel **Standard Protection** allows public access to the canonical domain. Signed-out probes confirmed HTTP 302 to Vercel sign-in on Preview and the generated production URL. [Production](https://tripsplit-sigma-henna.vercel.app) · [Protected Preview](https://tripsplit-2ffkjzu7w-trip-split3.vercel.app)
 
-Supabase project `yimhxgpxxtfrzjicujiq` uses `https://tripsplit-sigma-henna.vercel.app` as Site URL. Readback confirmed all four exact callbacks, Cloudflare Turnstile enforcement, and required email confirmation. Production and Preview have identical public environment values. After release, Supabase again rejected missing and invalid tokens. See the [test report](TEST_REPORT.md).
+Supabase project `yimhxgpxxtfrzjicujiq` uses `https://tripsplit-sigma-henna.vercel.app` as Site URL. Readback confirmed the exact canonical, Phase 09A Preview and both localhost callbacks. Production and Preview have identical public Supabase and Turnstile variables. After promotion, Supabase again rejected missing and invalid CAPTCHA tokens. Email confirmation remains required. [Test report](TEST_REPORT.md)
 
-Public acceptance verified two guest sessions, invitation redemption, a denied nonmember read, and a shared itinerary edit with nested refresh. Public ledger persistence, balances, analytics, settlement, and closure still require readback on the disposable trip. The two public guest fixtures and their trip are reserved for that check.
+The owner verified street-level maps, the Day 4 participation timeline, settlement and both private demo actions on protected Preview. The promoted application passed clean-browser landing and signed-out nested-route checks. Ordinary-trip public financial and two-browser Realtime acceptance are in progress.
 
 Vercel project `trip-split3/tripsplit` uses Hobby and Node.js 24. The assigned production hostname is `tripsplit-sigma-henna.vercel.app`. For automatic deployments, authorize the Vercel GitHub app in **Settings → Git → Connect Git Repository** with access limited to `unkown35/TripSplit`. CLI deployments work independently. [Public source repository](https://github.com/unkown35/TripSplit) · [Vercel for GitHub](https://vercel.com/docs/git/vercel-for-github)
 
@@ -39,6 +39,41 @@ In the clean publication checkout, `git fetch --no-tags <local-source-repository
 On the protected preview, solve a real challenge, then use a clean browser session and the supported Supabase client to confirm hosted Auth rejects absent and invalid tokens. Check auth callbacks, sign-in, logout, invite return and session restore. Use separate authenticated sessions for create and join, itinerary insertion and modes, equal and exact splits, eligibility and balances, analytics, settlement, closure and report access. Verify direct route refreshes, asset loading and desktop and mobile views.
 
 After hosted CAPTCHA verification succeeds on Preview, keep **All Deployments** protection while deploying to Production. Attach the verified production hostname under that protection. In Supabase, save the production origin as **Site URL** and verify all four callbacks. On the production hostname, use a fresh disposable guest identity and solve Turnstile. Verify guest sign-in and refresh persistence before requesting owner approval to expose the production domain. After approval, switch Vercel Authentication to **Standard Protection** and verify access without a Vercel login on the canonical domain. Confirm that Preview and generated deployment URLs still require Vercel sign-in. Test the public app with disposable accounts and trips, remove only their fixtures, and record the verified public app URL in the README. [Vercel protection scope](https://vercel.com/docs/deployment-protection)
+
+## Phase 07A collaboration
+
+The approved Realtime database migration is applied. Candidate source `5ca1121` built successfully in protected Vercel Preview. It uses private `trip:<uuid>` channels and an exact Supabase WebSocket origin in the browser CSP. The canonical production domain still serves the earlier release. [Phase 07A Preview](https://tripsplit-aiafgx3tj-trip-split3.vercel.app)
+
+Use the consolidated Preview below for acceptance. The Phase 07A Preview is retained as build evidence. [Test report](TEST_REPORT.md)
+
+## Maps
+
+The map loads on demand. Without a Geoapify key, MapLibre uses OpenStreetMap's standard raster tiles with visible attribution. The tile request carries only the site origin as its referrer. Other requests keep the existing no-referrer policy. TripSplit relies on normal browser caching and requests tiles for interactive viewing. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
+
+Geoapify is optional. A configured key selects its raster tiles and enables place suggestions. The map pin picker leaves place names editable and applies coordinates only after confirmation. The normal create or itinerary save action persists them. The timeline and Google Maps links remain usable during a tile outage. [Geoapify terms](https://www.geoapify.com/terms-and-conditions/)
+
+Restrict the public browser key using **Allowed origins**. Use `http://localhost:5173` and `http://127.0.0.1:5173` for local testing. Add the actual consolidated Preview origin and `https://tripsplit-sigma-henna.vercel.app` when enabling those environments. Use origin restrictions with TripSplit's no-referrer policy. CORS settings alone do not restrict key use. Save the key as `VITE_GEOAPIFY_API_KEY` in the ignored `.env.local` and the appropriate Vercel environments. Restart Vite locally and rebuild the intended deployment after changing its variables. Keep the key out of Git. [Key settings](https://myprojects.geoapify.com/help/api-keys/)
+
+Open the map and run one autocomplete search in the intended browser origin to verify both endpoints with the restricted key. The app uses OSM Carto raster tiles with Geoapify and OpenStreetMap attribution, and a same-origin MapLibre worker. Phase 09A requires no migration. [Geoapify tiles](https://apidocs.geoapify.com/docs/maps/) · [MapLibre CSP](https://maplibre.org/maplibre-gl-js/docs/#csp-directives)
+
+## Phase 09 release checklist
+
+1. Use the protected Phase 09A candidate at source `f23cfc2`, deployment `dpl_HBoLRTq5FaUWNLh6QkaWARc4VtgD`. Add `tripsplit-2ffkjzu7w-trip-split3.vercel.app` to the existing Turnstile widget and the exact `https://tripsplit-2ffkjzu7w-trip-split3.vercel.app/auth` to Supabase. Preserve the canonical Site URL and existing redirects. Verify a real guest can open, resume and start a fresh private demo. Check the route map at street level, the Day 4 participation timeline, official ledger and three transfers. [Protected Preview](https://tripsplit-2ffkjzu7w-trip-split3.vercel.app)
+2. Obtain explicit approval for production promotion. Use the reviewed source, Production variables and linked `trip-split3/tripsplit` project. Vercel supports staging with `vercel deploy --prod --skip-domain` and assigning the canonical domain with `vercel promote <deployment-id>`. Confirm Ready status and the source before assigning the domain. Keep Standard Protection and verify that generated URLs still require Vercel sign-in. [Vercel staged deployment](https://vercel.com/docs/cli/deploying-from-cli)
+3. On canonical production, verify public access, a real guest session and nested refresh. Use two disposable guests and one ordinary trip to check invitation isolation, Realtime, and a ₹400.01 expense through save, reload, settlement and closure. Verify exact ledger and final-report values. Remove only the disposable test-owned fixtures after capturing evidence.
+4. If a critical failure appears on the canonical deployment, restore the previous production deployment with `vercel rollback dpl_MUbmERt1opQSgWvC6dEJ4Mnc2tUh --scope trip-split3` while it is the immediate predecessor. Verify the canonical URL and known-good build after rollback. The additive database migrations are shared by both builds. [Vercel rollback](https://vercel.com/docs/cli/rollback)
+5. Publish by fast-forward, verify the public GitHub head and confirm its application source matches the deployed build. Capture screenshots without personal data or invite links. Record the confirmed release status and optional integration limitations. [Submission materials](SUBMISSION.md)
+
+## Database changes
+
+Remote history matches all nine checked-in migrations. For future reviewed changes, sign in to the official CLI, verify the linked project and inspect migration history before running the dry run.
+
+```powershell
+npm.cmd exec --yes --package=supabase@3.5.0 -- supabase migration list --remote=yimhxgpxxtfrzjicujiq
+npm.cmd exec --yes --package=supabase@3.5.0 -- supabase db push --remote=yimhxgpxxtfrzjicujiq --skip-vault --dry-run
+```
+
+Apply only the approved migration after reviewing the dry-run versions. Use the CLI's official secure prompts for credentials. Recheck history, RLS, grants and relevant constraints after applying, and verify the affected API with separate ordinary authenticated identities. [Supabase CLI reference](https://supabase.com/docs/reference/cli/supabase-db-push)
 
 ## Assets and dependencies
 

@@ -6,6 +6,7 @@ import { formatMinor } from '../../lib/money'
 import { result, tripClient } from '../trips/data'
 import { useMutationId, useTripAction } from '../trips/requests'
 import { useTrip } from '../trips/trip-context'
+import { useTripRefresh } from '../trips/trip-queries'
 import { modes } from '../trips/trip-input'
 import { ExpenseForm } from './ExpenseForm'
 import { categories, expenseTime, useTripLedger } from './ledger'
@@ -83,18 +84,27 @@ export default function ExpensesPage() {
     search: filter.search.trim() || null, category: filter.category || null, stop: filter.stop || null, offset: filter.offset,
   }),[filter])
   const { response, refresh } = useTripLedger(trip.id,serverFilter)
+  const refreshTrip = useTripRefresh(trip.id)
   const book = response?.status==='ready' ? response.data : undefined
-  const creating = query.get('new')==='1' && canEditRoute
-  const close = () => {
+  const createRequested = query.get('new') === '1'
+  const [createStarted, setCreateStarted] = useState(false)
+  if (createRequested && canEditRoute && book && !createStarted) setCreateStarted(true)
+  if (!createRequested && createStarted) setCreateStarted(false)
+  const creating = createRequested && (canEditRoute || createStarted)
+  const closeForm = () => {
     setEdit(undefined)
     setDeleting(undefined)
     if (creating) setQuery({}, { replace:true })
+  }
+  const close = () => {
+    closeForm()
     refresh()
   }
   const saved = (text: string) => {
     setMessage(text)
     setFilter(current => ({ ...current, offset: 0 }))
-    close()
+    closeForm()
+    refreshTrip()
   }
   const base = `/trips/${trip.id}/expenses`
   const yours = book?.balances.find(balance => balance.member_id===viewerId)

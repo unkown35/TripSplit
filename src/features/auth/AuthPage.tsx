@@ -176,11 +176,12 @@ function GuestForm({ auth, back }: { auth: AuthBackend['auth']; back: () => void
 export function AuthPage() {
   const { access, backend, retrySession } = useAuth()
   const [mode, setMode] = useState<AuthMode>('login')
-  const [guest, setGuest] = useState(false)
   const [query] = useSearchParams()
+  const [guestChoice, setGuest] = useState<boolean>()
   const { hash } = useLocation()
   const [savedReturn] = useState(readEmailReturn)
   const returnPath = safeReturnPath(query.get('returnTo') ?? savedReturn)
+  const guest = guestChoice ?? (returnPath === '/trips/demo' && !!backend?.auth.signInAnonymously)
   const session = access.status === 'ready' && access.session
   const confirmationReturn = query.has('code') || query.has('error') || new URLSearchParams(hash.slice(1)).has('error')
 
@@ -195,7 +196,9 @@ export function AuthPage() {
       <section className="auth-panel" aria-labelledby="auth-heading">
         <span className="icon-tile" aria-hidden="true"><KeyRound size={21} /></span>
         <h1 id="auth-heading">{guest ? 'Continue as guest' : mode === 'register' ? 'Create your account' : 'Sign in to TripSplit'}</h1>
-        <p className="auth-description">{guest ? 'Choose the name other travellers will see.' : 'Use your email to access your TripSplit account.'}</p>
+        <p className="auth-description">{returnPath === '/trips/demo'
+          ? 'Sign in to keep your private Rajasthan demo. Guests can continue in this browser without email.'
+          : guest ? 'Choose the name other travellers will see.' : 'Use your email to access your TripSplit account.'}</p>
         {access.status === 'loading' && <p className="auth-notice" role="status">Checking your session…</p>}
         {access.status === 'unavailable' && (
           <div className="auth-status">
