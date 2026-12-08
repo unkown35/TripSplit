@@ -101,6 +101,7 @@
   cursor: pointer;
 }
 .route-map-marker[aria-pressed="true"] { background: var(--color-deep-teal); outline: 2px solid var(--color-forest); z-index: 1; }
+.route-map-canvas .route-map-marker:disabled { opacity: 1; pointer-events: none; }
 .itinerary-stop[data-selected="true"] { outline: 2px solid var(--color-deep-teal); }
 .route-map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-block: .5rem; }
 .route-map-legend { display: flex; flex-wrap: wrap; gap: .45rem .75rem; }

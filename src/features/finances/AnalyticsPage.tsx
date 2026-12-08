@@ -100,7 +100,9 @@ function People({report}:{report:FinancialReport}) {
   const [page,setPage]=useState(0)
   const pageSize=10
   const data=report.members.slice(page*pageSize,(page+1)*pageSize)
-    .map(person=>({...person,paid:Number(person.paid_minor),consumed:Number(person.share_minor)}))
+    .map(({name,paid_minor,share_minor})=>({
+      name, paid_minor, share_minor, paid:Number(paid_minor), consumed:Number(share_minor),
+    }))
   return <section className="trip-panel">
     <h2>Paid versus consumed</h2>
     {report.total_minor!=='0' && <>

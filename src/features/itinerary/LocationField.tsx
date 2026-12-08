@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { Ref } from 'react'
 import { geoapifyKey, lookupPlaces } from './locations'
 import type { Coordinates, Place } from './locations'
@@ -15,6 +15,7 @@ export function LocationField({ label, name, initial = '', inputRef, onPlace, co
   const [focused, setFocused] = useState(false)
   const [active, setActive] = useState(-1)
   const [pinOpen, setPinOpen] = useState(false)
+  const pinToggle = useRef<HTMLButtonElement>(null)
   const [reply, setReply] = useState<{ text: string; places?: Place[] }>()
   const key = geoapifyKey
   const eligible = !!key && focused && search.trim().length >= 3
@@ -42,6 +43,10 @@ export function LocationField({ label, name, initial = '', inputRef, onPlace, co
     setActive(-1)
     onPlace(place)
   }
+  function closePin() {
+    setPinOpen(false)
+    pinToggle.current?.focus()
+  }
   const status = eligible && (!current ? 'Finding places…' : !current.places
     ? 'Suggestions are unavailable. You can enter the place manually.' : !places.length ? 'No suggestions found. You can enter the place manually.' : '')
   return <div className={`location-field ${className}`}>
@@ -56,7 +61,7 @@ export function LocationField({ label, name, initial = '', inputRef, onPlace, co
         setValue(event.target.value)
         setSearch(event.target.value)
         setActive(-1)
-          setPinOpen(false)
+        setPinOpen(false)
         onPlace(null)
       }}
       onKeyDown={event => {
@@ -87,15 +92,18 @@ export function LocationField({ label, name, initial = '', inputRef, onPlace, co
       <p className="trip-muted"><a href="https://www.geoapify.com/" target="_blank" rel="noreferrer">Geoapify</a>
         {' · '}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p>
     </div>}
-    {pinOpen ? <MapPinPicker label={label} coordinates={coordinates} nearby={nearby} confirm={point => {
-      onPlace(point)
-      setPinOpen(false)
-    }} cancel={() => setPinOpen(false)} />
-      : <div className="location-pin-actions">
-        <button type="button" className="action-link action-link--secondary" disabled={!value.trim()}
-          aria-label={label+': '+(coordinates ? 'Adjust map pin' : 'Place a pin on map')}
-          onClick={() => setPinOpen(true)}>{coordinates ? 'Adjust map pin' : 'Place a pin on map'}</button>
-        {coordinates && <span className="trip-muted">Coordinates set</span>}
-      </div>}
+    <div className="location-pin-actions">
+      <button ref={pinToggle} type="button" className="action-link action-link--secondary" disabled={!value.trim()}
+        aria-label={label+': '+(coordinates ? 'Adjust map pin' : 'Place a pin on map')}
+        aria-expanded={pinOpen} aria-controls={id+'-pin'}
+        onClick={() => setPinOpen(open => !open)}>{coordinates ? 'Adjust map pin' : 'Place a pin on map'}</button>
+      {coordinates && <span className="trip-muted">Coordinates set</span>}
+    </div>
+    <div id={id+'-pin'} hidden={!pinOpen}>
+      {pinOpen && <MapPinPicker label={label} coordinates={coordinates} nearby={nearby} confirm={point => {
+        onPlace(point)
+        closePin()
+      }} cancel={closePin} />}
+    </div>
   </div>
 }

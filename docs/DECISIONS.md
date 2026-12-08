@@ -87,3 +87,11 @@ The five-page challenge brief confirms the nine mandatory edge cases and the Raj
 | --- | --- |
 | Put the ledger summary first | Total expenditure, personal share, net and budget remainder use the current ledger, member balance and existing budget calculation. The route preview shows up to six stops before shortening longer routes. |
 | Give crowded markers a named control | Selecting a nearby stop focuses its actual position and zooms enough to separate the markers. The stop list keeps co-located stops individually selectable. |
+
+## Phase 09C
+
+| Decision | Rationale |
+| --- | --- |
+| Keep the existing public repository and Vercel project | Public GitHub, tracked bytes and a fresh clone all meet the reported 10 MB limit. The official TripSplit problem statement permits Vercel. Portal validation of the field label remains an organizer question. |
+| Limit chart data to values needed for display | Recharts forwarded a database member role to SVG. The chart now receives the displayed name and paid and share values. The financial report and accessible table retain authoritative data. |
+| Allow named controls to select overlapping markers | Map markers keep their real coordinates. Crowded background targets pause until there is room to activate them. The named stop list stays available and opens a closer view. |

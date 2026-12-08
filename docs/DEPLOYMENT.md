@@ -2,11 +2,11 @@
 
 ## Current status
 
-**2026-12-08.** Owner-approved production deployment `dpl_AQ9qH7yEkGmCKDHfk7R3WyMcqf8b` serves Phase 09B source `61486dc`. Vercel **Standard Protection** allows public access to the canonical domain. Signed-out probes confirmed HTTP 302 to Vercel sign-in on Preview and the generated production URL. [Production](https://tripsplit-sigma-henna.vercel.app) · [Protected Preview](https://tripsplit-7xb3fwf96-trip-split3.vercel.app)
+**2026-12-08.** Owner-approved production deployment `dpl_HVdkZ2EW1LtYzGStwuDHjWNFLAot` serves Phase 09C source `6c313d4`. Vercel **Standard Protection** allows public access to the canonical domain. Signed-out probes confirmed HTTP 302 to Vercel sign-in on Preview and the generated production URL. [Production](https://tripsplit-sigma-henna.vercel.app) · [Protected Preview](https://tripsplit-g4s6dza0l-trip-split3.vercel.app)
 
 Supabase project `yimhxgpxxtfrzjicujiq` uses `https://tripsplit-sigma-henna.vercel.app` as Site URL. Readback confirmed the exact canonical, Phase 09A Preview and both localhost callbacks. Production and Preview have identical public Supabase and Turnstile variables. After promotion, Supabase again rejected missing and invalid CAPTCHA tokens. Email confirmation remains required. [Test report](TEST_REPORT.md)
 
-The owner verified street-level maps, Day 4 participation, settlement and both private demo actions on the Phase 09A Preview. Phase 09B passed clean-browser landing, guest-route, Turnstile loading and signed-out nested refresh checks after promotion. Public ordinary-trip expense-through-closure and two-browser delivery remain unverified.
+The owner verified street-level maps, Day 4 participation, settlement and both private demo actions on the Phase 09A Preview. Phase 09C passed clean-browser landing, guest-route, Turnstile loading and signed-out nested refresh checks after promotion. Public ordinary-trip expense-through-closure and two-browser delivery remain unverified.
 
 Vercel project `trip-split3/tripsplit` uses Hobby and Node.js 24. The assigned production hostname is `tripsplit-sigma-henna.vercel.app`. For automatic deployments, authorize the Vercel GitHub app in **Settings → Git → Connect Git Repository** with access limited to `unkown35/TripSplit`. CLI deployments work independently. [Public source repository](https://github.com/unkown35/TripSplit) · [Vercel for GitHub](https://vercel.com/docs/git/vercel-for-github)
 
@@ -69,6 +69,12 @@ Open the map and run one autocomplete search in the intended browser origin to v
 Vercel Preview `dpl_6XwqEXyoHNM9QwWoshCiv3ZjdCU3` verified the build at source `61486dc`. Signed-out requests to its landing, Auth and demo routes redirected to Vercel sign-in. The reviewed source was staged with Production variables before the canonical domain was assigned. If signed-in verification is needed on this Preview, add `tripsplit-7xb3fwf96-trip-split3.vercel.app` to the existing Turnstile widget and allow the exact `https://tripsplit-7xb3fwf96-trip-split3.vercel.app/auth` callback. [Protected Preview](https://tripsplit-7xb3fwf96-trip-split3.vercel.app)
 
 The ordinary public test verified real guest onboarding and invitation redemption. Hosted rollback coverage verifies the remaining database conditions. Public expense-through-closure and two-browser WebSocket delivery remain open. The immediate production rollback target is `dpl_8Fxw6U26UVGS8mGrWPkk6fRi8Cru`. [Test evidence](TEST_REPORT.md#2026-12-08--phase-09b-product-audit)
+
+## Phase 09C first-submission candidate
+
+Source `6c313d4` passed its protected Preview build at deployment `dpl_94ro5ko9ebHAwahZrJ7QhpWaDNwG`. After owner approval, the CLI staged the same source with Production variables and promoted it. The immediate rollback target is Phase 09B deployment `dpl_AQ9qH7yEkGmCKDHfk7R3WyMcqf8b`. [Protected Preview](https://tripsplit-g4s6dza0l-trip-split3.vercel.app)
+
+Publish the reviewed application tree by fast-forward and verify the remote heads, repository metadata and a fresh clone. The Hack2Skill form and LinkedIn post are owner steps. [Submission checklist](SUBMISSION.md)
 
 ## Database changes
 

@@ -101,3 +101,9 @@ The implemented requirements in §§4.1–4.7 map to the evidence below. Earlier
 Phase 09B preserves the above evidence and the applied database migrations. The candidate improves §4.6 with earlier financial metrics, shorter navigation, a complete short-trip route preview and independent selection of crowded map stops. Chrome verified the main flows at 320, 390, 768 and 1366 px using the local PostgreSQL demo. The public run directly verified guest sign-in and invitation redemption. Exact amount, splits, closure and private broadcast emission passed in hosted rollback testing. Public expense persistence and authenticated browser delivery remain unverified. [Phase 09B evidence](TEST_REPORT.md#2026-12-08--phase-09b-product-audit)
 
 The plan defers the optional P2 additions, including nearby discovery, report downloads, payment completion tracking, category budgets, multiple participation intervals, AI itinerary suggestions, PWA installation and draft recovery. Geoapify autocomplete is implemented and requires configuration and live verification. [Product specification](PRODUCT_SPEC.md#5-p2--optional-enhancements)
+
+## Phase 09C first-submission audit
+
+The official problem statement permits Vercel and requires shared changes to be visible at least on refresh. The matrix above covers §§4.1–4.7 and all nine edge cases. The Phase 09B public guest and invitation flow and the earlier independent hosted refresh tests support the mandatory collaboration requirement. Genuine public ₹400.01 expense-through-closure and two-browser Realtime delivery remain open verification items. [Test evidence](TEST_REPORT.md)
+
+The candidate preserves the ledger, itinerary, membership and settlement transactions. The accessibility pass addresses map target overlap, visible labels, pin and dialog focus, and the chart’s accessibility tree. Optional providers still use their existing configuration. [Submission checklist](SUBMISSION.md)

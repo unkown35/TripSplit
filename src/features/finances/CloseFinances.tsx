@@ -15,15 +15,19 @@ function CloseDialog({ dismiss }: {dismiss:()=>void}) {
   useEffect(()=>{
     const node=dialog.current
     node?.showModal()
-    return ()=>node?.close()
+    return ()=>{ if (node?.open) node.close() }
   },[])
+  function cancel() {
+    dialog.current?.close()
+    dismiss()
+  }
   return <dialog ref={dialog} className="finance-dialog" aria-labelledby="closure-title" aria-describedby="closure-details"
-    onCancel={event=>{event.preventDefault(); if (!action.pending) dismiss()}}>
+    onCancel={event=>{event.preventDefault(); if (!action.pending) cancel()}}>
     <h2 id="closure-title">Close trip finances?</h2>
     <p id="closure-details">Closing freezes the trip settings, itinerary, membership and expense records. It creates a final report for trip members. Outstanding transfers remain payment instructions.</p>
     {action.error && <p className="auth-notice auth-notice--error" role="alert">{action.error}</p>}
     <div className="finance-actions">
-      <button className="action-link action-link--secondary" type="button" autoFocus disabled={action.pending} onClick={dismiss}>Cancel</button>
+      <button className="action-link action-link--secondary" type="button" autoFocus disabled={action.pending} onClick={cancel}>Cancel</button>
       <button className="action-link action-link--primary" type="button" disabled={!canManage || action.pending} onClick={()=>{
         void action.run(async()=>{
           const response=await tripClient().rpc('close_trip_finances',{p_trip:trip.id,p_request:request.forInput(trip.id)})

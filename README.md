@@ -2,7 +2,7 @@
 
 **Travel together. Settle smarter.**
 
-Group trips change along the way. TripSplit keeps the route, who took part, and who owes what in one workspace, even when people join late, leave early, or skip a stop.
+**Chosen hackathon challenge** · TripSplit. Group trips change along the way. TripSplit keeps the route, who took part, and who owes what in one workspace, even when people join late, leave early, or skip a stop.
 
 [Open TripSplit](https://tripsplit-sigma-henna.vercel.app) · [Public source](https://github.com/unkown35/TripSplit) · [Test evidence](docs/TEST_REPORT.md)
 
@@ -48,6 +48,12 @@ The build includes strict type checking. Database tests run the migrations in di
 
 React, TypeScript, Vite and Tailwind render the app. TanStack Query manages trip reads and refreshes. PostgreSQL enforces trip boundaries, write permissions, checked versions and financial invariants. Recharts renders spending charts, dnd-kit supports route ordering, and MapLibre loads on demand. [Architecture](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md)
 
-The Phase 09B release passed **135 tests**, lint, strict type checking and the hosting build. The protected demo browser check verified genuine guest onboarding and street-level OpenStreetMap imagery. Hosted PostgreSQL verified two independent demo copies at ₹12,600 and a rollback-only ordinary ₹400.01 split through closure. The public invitation passed. Public expense-through-closure and live delivery across two browsers remain open. Custom SMTP is unavailable. Guest access works without email. [Test report](docs/TEST_REPORT.md)
+### Calculation and access rules
+
+- Each trip uses one base currency and a selected timezone. A traveller is eligible from their effective start through the instant before their effective departure. The database keeps the actual join timestamp and records admin overrides separately. Stop preferences guide the user’s selection, and historical shares and fixed commitments stay attached to the recorded expense.
+- PostgreSQL stores amounts in integer minor units. Equal splits allocate the remainder by ascending membership UUID. Exact splits must sum to the amount. Each person’s net is what they paid minus their saved shares. SettleIQ’s subset solver takes O(n × 2ⁿ) time and O(2ⁿ) space for up to 16 nonzero balances. Larger groups use a deterministic matching heuristic.
+- Trip reads and writes require authenticated membership under row-level security and transactional RPC checks. Private Realtime broadcasts contain an action and actor membership ID, and the frontend refetches the affected data under the same authorization rules. Manual refresh remains available. An admin can freeze a reconciled report at closure. [Financial and security architecture](docs/ARCHITECTURE.md)
+
+The current release passed **135 tests**, lint, strict type checking and the hosting build. The focused accessibility rescan flagged zero automated violations across 20 screen and viewport checks. Genuine protected guest onboarding and street-level OpenStreetMap imagery passed in the earlier release verification. Hosted PostgreSQL verified two independent demo copies at ₹12,600 and an ordinary ₹400.01 split through closure in a rollback-only test. The public invitation passed. Public expense-through-closure and live delivery across two browsers remain open. Custom SMTP is unavailable. Guest access works without email. [Test report](docs/TEST_REPORT.md)
 
 Codex assisted development of the original code, tests and configuration. OpenAI image generation created the landing photograph. Inter and Plus Jakarta Sans use the SIL Open Font License 1.1. The build generates frontend dependency notices in `dist/licenses/frontend.md`. [Development and asset provenance](docs/PROMPT_LOG.md) · [Attributions](docs/DEPLOYMENT.md#assets-and-dependencies)

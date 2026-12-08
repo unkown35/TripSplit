@@ -1,8 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { SiteLayout } from '../components/layout/SiteLayout'
-import { AccountPage } from '../features/auth/AccountPage'
-import { AuthPage } from '../features/auth/AuthPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { authPath } from '../features/auth/auth-input'
 import type { AuthBackend } from '../features/auth/auth-context'
@@ -10,7 +8,10 @@ import { LandingPage } from '../features/landing/LandingPage'
 import { tripScreens } from '../features/workspace/screens'
 import { NotFoundPage } from './NotFoundPage'
 
-const AuthLayout = lazy(() => import('../features/auth/AuthLayout'))
+const loadAuth = () => import('../features/auth/AuthLayout')
+const AuthLayout = lazy(loadAuth)
+const AuthPage = lazy(async () => ({ default: (await loadAuth()).AuthPage }))
+const AccountPage = lazy(async () => ({ default: (await import('../features/auth/AccountPage')).AccountPage }))
 const MyTrips = lazy(async () => ({ default: (await import('../features/trips/TripPages')).MyTripsPage }))
 const CreateTrip = lazy(async () => ({ default: (await import('../features/trips/TripPages')).CreateTripPage }))
 const JoinTrip = lazy(async () => ({ default: (await import('../features/trips/TripPages')).JoinTripPage }))

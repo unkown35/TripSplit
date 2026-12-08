@@ -1,5 +1,19 @@
 # Test report
 
+## 2026-12-08 · Phase 09C first-submission audit
+
+| Criterion | Finding and verification |
+| --- | --- |
+| Repository eligibility | GitHub reported the public Phase 09B snapshot at 602 KB, with one remote branch, `main`, also the default. Its 134 tracked files total 2,385,246 bytes. A fresh one-branch clone totaled 4,261,245 bytes, including 1,858,439 bytes under Git metadata and six public commits. The largest tracked assets were the 353,726-byte hero and 186,809-byte lockfile. This clears the reported 10 MB requirement by each measurement. |
+| Code Quality | Auth views load together on demand. Charts pass only their presentation values into Recharts, and the map keeps the existing route coordinates and named stop controls. No changes to the financial engine or transactional RPCs. |
+| Security | Read-only production catalog checks found RLS on 10 of 10 application tables, 17 application security-definer functions with fixed search paths, zero direct anonymous rights on inspected tables, one private Realtime receive policy and zero client insert policies. The only anonymous-executable catalog entry was Supabase’s installed `event_trigger`. The audited npm dependency tree returned zero known advisories. |
+| Efficiency | The same compression measurement reduced the initial landing JavaScript from 299,579 to 279,390 bytes and from 94,156 to 88,484 bytes gzipped, a 6.0% reduction in the compressed entry. Initial CSS stayed about 7.4 KB gzipped. MapLibre remains a lazy chunk at about 303 KB gzipped. Hosted catalog checks found 28 valid indexes across the ten inspected tables. No latency or Lighthouse score was measured. |
+| Accessibility | axe-core 4.14.1 evaluated 20 screen/viewport combinations at 390 and 1366 px using the local migrated demo. The baseline flagged 14 invalid chart role instances, 10 pin-name mismatches and two overlapped targets. The focused fix pass recorded zero violations. The remaining axe review items require human judgment. Chrome keyboard checks verified the skip link, finance dialog cancel focus and Escape return, and map-pin cancel focus. These checks cover a representative sample of WCAG 2.2 AA. [WCAG 2.2](https://www.w3.org/TR/WCAG22/) |
+| Testing and alignment | All 135 tests in 20 suites passed after the Auth views were grouped and the browser closed before the final run. The earlier parallel run timed out on three Auth-related waits. The final run retained the official five-stop Rajasthan fixture, ₹12,600 ledger, all four balances and three transfers totaling ₹4,900. The traceability table covers all mandatory sections and nine edge cases. |
+| Public acceptance | The stable release has genuine guest and invitation evidence. Hosted rollback covered ₹400.01, exact shares, admin closure, immutable report and broadcast emission. Public expense-through-closure and genuine delivery between two hosted browser sessions remain unverified. |
+| Protected candidate | Source `6c313d4` built successfully on Vercel. Signed-out landing, Auth and demo requests redirected to Vercel sign-in. The canonical domain kept serving the stable release during verification. [Phase 09C Preview](https://tripsplit-g4s6dza0l-trip-split3.vercel.app) |
+| Production verification | Owner-approved deployment `dpl_HVdkZ2EW1LtYzGStwuDHjWNFLAot` serves source `6c313d4`. Clean Chrome at 390 and 1440 px verified the public landing and deferred Auth and map chunks. Demo navigation opened guest onboarding and loaded the real Turnstile script and challenge document. Signed-out nested routing and refresh passed. Both protected URLs still required Vercel sign-in. Supabase rejected missing and invalid CAPTCHA tokens. The private credential pattern scan passed for the built assets. [Production](https://tripsplit-sigma-henna.vercel.app) |
+
 ## 2026-12-08 · Phase 09B product audit
 
 | Check | Evidence |

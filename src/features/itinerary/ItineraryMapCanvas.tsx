@@ -18,6 +18,7 @@ const modeColors: Record<Mode, string> = {
   bike_two_wheeler: '#916019', walking: '#983c64',
 }
 const fitOptions = { padding: 48, maxZoom: 13, duration: 0 }
+const markerClearance = 40
 
 function routeBounds(markers: Route['markers']) {
   if (!markers.length) return undefined
@@ -103,15 +104,32 @@ export default function ItineraryMapCanvas({ apiKey, route, selected, select, ce
       node.type = 'button'
       node.className = 'route-map-marker'
       node.textContent = String(point.number)
-      node.setAttribute('aria-label', point.role+' '+point.name)
+      node.setAttribute('aria-label', `${point.number}. ${point.role} ${point.name}`)
       node.addEventListener('click', () => select?.(point.id))
       nodes.set(point.id,node)
       return new Marker({element:node}).setLngLat(point.coordinates).addTo(instance)
     })
     markerElements.current = nodes
+    const updateMarkerTargets = () => {
+      // MapLibre paints later markers on top. The named list can select every stop.
+      const visible: ReturnType<LibreMap['project']>[] = []
+      for (const marker of [...route.markers].reverse()) {
+        const position = instance.project(marker.coordinates)
+        const node = nodes.get(marker.id)!
+        node.disabled = visible.some(point => point.dist(position) < markerClearance)
+        if (!node.disabled) visible.push(position)
+      }
+    }
     const bounds = routeBounds(route.markers)
     if (route !== initialRoute.current && bounds) instance.fitBounds(bounds, fitOptions)
-    return () => markers.forEach(marker => marker.remove())
+    updateMarkerTargets()
+    instance.on('moveend', updateMarkerTargets)
+    instance.on('resize', updateMarkerTargets)
+    return () => {
+      instance.off('moveend', updateMarkerTargets)
+      instance.off('resize', updateMarkerTargets)
+      markers.forEach(marker => marker.remove())
+    }
   }, [ready, route, select])
 
   useEffect(() => {
@@ -129,7 +147,7 @@ export default function ItineraryMapCanvas({ apiKey, route, selected, select, ce
     const zoom = instance.getZoom()
     instance.easeTo({
       center: match.coordinates,
-      zoom: nearest < 40 ? Math.min(instance.getMaxZoom(), zoom + Math.log2(56 / nearest)) : zoom,
+      zoom: nearest < markerClearance ? Math.min(instance.getMaxZoom(), zoom + Math.log2(56 / nearest)) : zoom,
       duration: 0,
     })
   }, [selected, route, ready])
